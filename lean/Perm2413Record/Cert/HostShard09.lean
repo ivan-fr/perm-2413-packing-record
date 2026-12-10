@@ -116,5 +116,6 @@ theorem shard09_ok (i : Nat) (hlo : 424 ≤ i) (hhi : i < 477) :
   | 50, _ => exact h_474
   | 51, _ => exact h_475
   | 52, _ => exact h_476
+  | _ + 53, h => exact absurd h (by omega)
 
 end Perm2413Record.Cert

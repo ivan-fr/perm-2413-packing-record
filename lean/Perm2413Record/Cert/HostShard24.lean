@@ -116,5 +116,6 @@ theorem shard24_ok (i : Nat) (hlo : 1219 ≤ i) (hhi : i < 1272) :
   | 50, _ => exact h_1269
   | 51, _ => exact h_1270
   | 52, _ => exact h_1271
+  | _ + 53, h => exact absurd h (by omega)
 
 end Perm2413Record.Cert

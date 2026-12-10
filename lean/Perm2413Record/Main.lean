@@ -116,7 +116,8 @@ theorem count2413_finite_bound (n : Nat) (hn : 7 ≤ n) (σ : Perm n) :
       (countInc7 n : Int) * certRHS +
       144000000000000000 * (n : Int) ^ 6 := by
     have hn6 : (0 : Int) ≤ (n : Int) ^ 6 := by
-      have : ((n ^ 6 : Nat) : Int) = (n : Int) ^ 6 := by simp [Int.natCast_pow]
+      have : ((n ^ 6 : Nat) : Int) = (n : Int) ^ 6 := by
+        simp only [Nat.pow_succ, Nat.pow_zero, Int.pow_succ, Int.pow_zero, Int.natCast_mul, Int.ofNat_one]
       omega
     have herr_num :
         3 * (4 * (108 * (maxVecBound * maxVecBound))) +
@@ -196,7 +197,9 @@ theorem count2413_finite_bound (n : Nat) (hn : 7 ≤ n) (σ : Perm n) :
     simp [Int.natCast_mul]
   have hnat_rhs : ((certNum * choose4 n * choose3 (n - 4) + C_err_finite * n ^ 6 : Nat) : Int) =
       (certNum : Int) * (choose4 n : Int) * (choose3 (n - 4) : Int) + (C_err_finite : Int) * (n : Int) ^ 6 := by
-    simp [Int.natCast_add, Int.natCast_mul, Int.natCast_pow]
+    have hp6 : ((n ^ 6 : Nat) : Int) = (n : Int) ^ 6 := by
+      simp only [Nat.pow_succ, Nat.pow_zero, Int.pow_succ, Int.pow_zero, Int.natCast_mul, Int.ofNat_one]
+    simp only [Int.natCast_add, Int.natCast_mul, hp6]
   omega
 
 /-- Helper: for `n ≥ 12`, `n ^ 3 ≤ 48 * choose3 (n - 4)`. -/
@@ -265,7 +268,7 @@ theorem count2413_density_bound (n : Nat) (hn : 12 ≤ n) (σ : Perm n) :
       calc C_err_finite * (48 * choose3 (n - 4) * n ^ 3)
           = (C_err_finite * 48) * (choose3 (n - 4) * n ^ 3) := by rw [Nat.mul_assoc 48, ← Nat.mul_assoc]
         _ = C_err_density * n ^ 3 * choose3 (n - 4) := by rw [heq, Nat.mul_comm (choose3 (n - 4)), ← Nat.mul_assoc]
-    omega
+    rw [hc] at hmul; exact hmul
   have htot : (certDen * count2413 σ) * choose3 (n - 4) ≤
       (certNum * choose4 n + C_err_density * n ^ 3) * choose3 (n - 4) := by
     rw [Nat.add_mul]

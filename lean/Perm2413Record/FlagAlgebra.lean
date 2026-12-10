@@ -348,6 +348,7 @@ private theorem sos14_one_vec_ge {n : Nat} (σ : Perm n) (v : BTree Int) (hv : v
       (eq_of_beq perms14Lt_eq_splits14)]
     apply sumListInt_congr splits14; intro sp hmem
     have hsp := of_decide_eq_true ((List.all_eq_true.mp splits14_lt7) sp hmem)
+    dsimp only [p] at hlt ⊢
     simp only [lehmer4, hlt _ _ hsp.1 hsp.2.1, hlt _ _ hsp.1 hsp.2.2.1, hlt _ _ hsp.1 hsp.2.2.2.1,
                hlt _ _ hsp.2.1 hsp.2.2.1, hlt _ _ hsp.2.1 hsp.2.2.2.1, hlt _ _ hsp.2.2.1 hsp.2.2.2.1,
                hlt _ _ hsp.2.2.2.2.1 hsp.2.2.2.2.2.1, hlt _ _ hsp.2.2.2.2.1 hsp.2.2.2.2.2.2.1,

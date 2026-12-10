@@ -987,13 +987,31 @@ theorem sumInc7_sos35_ge {n : Nat} (σ : Perm n) :
             let kb := lehmer5 (p.get sp.rb0) (p.get sp.rb1) (p.get sp.rb2) (p.get sp.rb3) (p.get sp.rb4) * 10 + sp.midB
             dotVecs 8 blk2Vecs (BTree.get 11 blk2Map ka) (BTree.get 11 blk2Map kb)
           else 0) := by
-    rw [← sumInc7_add]; apply sumInc7_congr; intro _ _ _ _ _ _ _ _ _ _ _ _ _
-    unfold sos35Single; change sumListInt splits35 _ = _
-    rw [← sumListInt_add]; apply sumListInt_congr splits35; intro sp _
+    rw [← sumInc7_add]; apply sumInc7_congr; intro w0 w1 w2 w3 w4 w5 w6 _ _ _ _ _ _
+    let p := standardizeP7 (subRawP7 σ w0 w1 w2 w3 w4 w5 w6)
+    have h35_sum : sos35Single p =
+        sumListInt splits35 (fun sp =>
+          let s3 := lehmer3 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2)
+          if s3 == 0 then
+            let ka := lehmer5 (p.get sp.ra0) (p.get sp.ra1) (p.get sp.ra2) (p.get sp.ra3) (p.get sp.ra4) * 10 + sp.midA
+            let kb := lehmer5 (p.get sp.rb0) (p.get sp.rb1) (p.get sp.rb2) (p.get sp.rb3) (p.get sp.rb4) * 10 + sp.midB
+            dotVecs 8 blk1Vecs (BTree.get 11 blk1Map ka) (BTree.get 11 blk1Map kb)
+          else if s3 == 1 then
+            let ka := lehmer5 (p.get sp.ra0) (p.get sp.ra1) (p.get sp.ra2) (p.get sp.ra3) (p.get sp.ra4) * 10 + sp.midA
+            let kb := lehmer5 (p.get sp.rb0) (p.get sp.rb1) (p.get sp.rb2) (p.get sp.rb3) (p.get sp.rb4) * 10 + sp.midB
+            dotVecs 8 blk2Vecs (BTree.get 11 blk2Map ka) (BTree.get 11 blk2Map kb)
+          else 0) := by
+      unfold sos35Single
+      apply foldl_eq_sumListInt
+      intro acc sp; dsimp only
+      split
+      · rfl
+      · split <;> omega
+    rw [h35_sum, ← sumListInt_add]; apply sumListInt_congr splits35; intro sp _
     dsimp only
-    by_cases h0 : lehmer3 ((standardizeP7 (subRawP7 σ _ _ _ _ _ _ _)).get sp.r0) _ _ = 0
+    by_cases h0 : lehmer3 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) = 0
     · simp [h0]
-    · by_cases h1 : lehmer3 ((standardizeP7 (subRawP7 σ _ _ _ _ _ _ _)).get sp.r0) _ _ = 1
+    · by_cases h1 : lehmer3 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) = 1
       · simp [h0, h1]
       · simp [h0, h1]
   rw [hcomb, Int.mul_add]
@@ -1214,8 +1232,10 @@ private theorem sos56_one_vec_ge {n : Nat} (σ : Perm n) (s5Target : Nat) (v : B
       have hlt1_w : ∀ a b : Nat, a < 7 → b < 7 →
           lt1 (pick7 w0 w1 w2 w3 w4 w5 w6 a).val (pick7 w0 w1 w2 w3 w4 w5 w6 b).val = lt1 a b := by
         intro a b ha hb; unfold lt1; by_cases h : b < a
-        · simp [h, (hpw_lt b a hb ha).mpr h]
-        · simp [h, fun hc => h ((hpw_lt b a hb ha).mp hc)]
+        · have h' := (hpw_lt b a hb ha).mpr h; simp [h, h']
+        · have h' : ¬((pick7 w0 w1 w2 w3 w4 w5 w6 b).val < (pick7 w0 w1 w2 w3 w4 w5 w6 a).val) :=
+            fun hc => h ((hpw_lt b a hb ha).mp hc)
+          simp [h, h']
       dsimp only [GLt, G]; unfold val56At
       by_cases hord : π.v0 < π.v1 ∧ π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v3 < π.v4 ∧ π.v5 < π.v6
       · simp only [hord, decide_true, ↓reduceIte, (hpw_lt _ _ h5 h6).mpr hord.2.2.2.2]
@@ -1462,7 +1482,23 @@ theorem sumInc7_sos56_ge {n : Nat} (σ : Perm n) :
         rw [sumListInt_cons, ih, ← sumListInt_add]
         apply sumListInt_congr l2; intro s _; rw [sumListInt_cons]
     rw [hsw]
-    unfold sos56Single; change sumListInt splits56 _ = sumListInt splits56 _
+    have h56_sum : sos56Single p =
+        sumListInt splits56 (fun sp =>
+          let y0 := p.get sp.r0; let y1 := p.get sp.r1; let y2 := p.get sp.r2
+          let y3 := p.get sp.r3; let y4 := p.get sp.r4
+          let s5 := lehmer5 y0 y1 y2 y3 y4
+          let vecs := BTree.get 7 blk56Table s5
+          if vecs.isEmpty then 0
+          else
+            let yu := p.get sp.u; let yv := p.get sp.v
+            let uVal := lt1 yu y0 + lt1 yu y1 + lt1 yu y2 + lt1 yu y3 + lt1 yu y4
+            let vVal := lt1 yv y0 + lt1 yv y1 + lt1 yv y2 + lt1 yv y3 + lt1 yv y4
+            dotVecs 6 vecs (sp.uPos * 6 + uVal) (sp.vPos * 6 + vVal)) := by
+      unfold sos56Single
+      apply foldl_eq_sumListInt
+      intro acc sp; dsimp only
+      split <;> omega
+    rw [h56_sum]
     apply sumListInt_congr splits56; intro sp _
     let y0 := p.get sp.r0; let y1 := p.get sp.r1; let y2 := p.get sp.r2; let y3 := p.get sp.r3; let y4 := p.get sp.r4
     let s5 := lehmer5 y0 y1 y2 y3 y4

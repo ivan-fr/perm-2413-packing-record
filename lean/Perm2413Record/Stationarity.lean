@@ -1258,6 +1258,16 @@ theorem sumInc7_statSingle_bound {n : Nat} (hn : 1 ≤ n) (σ : Perm n)
                                       (p.get t.2.2.2.2.2.2.1) (p.get t.2.2.2.2.2.2.2.1)) t.2.2.2.2.2.2.2.2
                 else 0)
       (eq_of_beq permsStat140_eq_statSplits)
+    have hstat_rhs : statSingle p =
+        sumListInt statSplits (fun sp =>
+          if is2413 (p.get sp.va0) (p.get sp.va1) (p.get sp.va2) (p.get sp.va3) then
+            statWeight (lehmer4 (p.get sp.vb0) (p.get sp.vb1) (p.get sp.vb2) (p.get sp.vb3)) sp.vRank
+          else 0) := by
+      unfold statSingle
+      apply foldl_eq_sumListInt
+      intro acc sp
+      split <;> omega
+    rw [hstat_rhs]
     exact hstat_eq
   rw [← hdisj_eq]
   omega

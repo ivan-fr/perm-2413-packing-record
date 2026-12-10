@@ -818,9 +818,13 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
               x2 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v2 ∧ x3 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v3 ∧
               x4 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v4 ∧ x5 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v5 ∧
               x6 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v6
-              then G x0 x1 x2 x3 x4 x5 x6 else 0) = G x0 x1 x2 x3 x4 x5 x6 :=
-            ite_eq_left.mpr (fun h => absurd hall h)
-          rw [hl, ite_eq_left.mpr (fun h => absurd rfl h)]
+              then G x0 x1 x2 x3 x4 x5 x6 else 0) = G x0 x1 x2 x3 x4 x5 x6 := by
+            split <;> first | rfl | contradiction
+          have hr : (if π0 = π0 then G x0 x1 x2 x3 x4 x5 x6 else 0) = G x0 x1 x2 x3 x4 x5 x6 := by
+            split
+            · rfl
+            · rename_i hne; exact absurd rfl hne
+          rw [hl, hr]
         · rw [if_neg hπ, if_neg]
           intro hc
           have := huniq u0 u1 u2 u3 u4 u5 u6 π hu_inc.1 hu_inc.2.1 hu_inc.2.2.1 hu_inc.2.2.2.1

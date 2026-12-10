@@ -677,26 +677,31 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
             have h0 : (HPerm.val 0).val = t.val := hk; simp [h0]
           | ⟨1, _⟩, hk, hne =>
             have h1 : (HPerm.val 1).val = t.val := hk
-            have n0 : (HPerm.val 0).val ≠ t.val := hne 0 (by omega); simp [h1, n0]
+            have n0 := hne 0 (show 0 ≠ 1 from by decide); simp [h1, n0]
           | ⟨2, _⟩, hk, hne =>
             have h2 : (HPerm.val 2).val = t.val := hk
-            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); simp [h2, n0, n1]
+            have n0 := hne 0 (show 0 ≠ 2 from by decide); have n1 := hne 1 (show 1 ≠ 2 from by decide)
+            simp [h2, n0, n1]
           | ⟨3, _⟩, hk, hne =>
             have h3 : (HPerm.val 3).val = t.val := hk
-            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega)
+            have n0 := hne 0 (show 0 ≠ 3 from by decide); have n1 := hne 1 (show 1 ≠ 3 from by decide)
+            have n2 := hne 2 (show 2 ≠ 3 from by decide)
             simp [h3, n0, n1, n2]
           | ⟨4, _⟩, hk, hne =>
             have h4 : (HPerm.val 4).val = t.val := hk
-            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega); have n3 := hne 3 (by omega)
+            have n0 := hne 0 (show 0 ≠ 4 from by decide); have n1 := hne 1 (show 1 ≠ 4 from by decide)
+            have n2 := hne 2 (show 2 ≠ 4 from by decide); have n3 := hne 3 (show 3 ≠ 4 from by decide)
             simp [h4, n0, n1, n2, n3]
           | ⟨5, _⟩, hk, hne =>
             have h5 : (HPerm.val 5).val = t.val := hk
-            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega)
-            have n3 := hne 3 (by omega); have n4 := hne 4 (by omega)
+            have n0 := hne 0 (show 0 ≠ 5 from by decide); have n1 := hne 1 (show 1 ≠ 5 from by decide)
+            have n2 := hne 2 (show 2 ≠ 5 from by decide); have n3 := hne 3 (show 3 ≠ 5 from by decide)
+            have n4 := hne 4 (show 4 ≠ 5 from by decide)
             simp [h5, n0, n1, n2, n3, n4]
           | ⟨6, _⟩, _, hne =>
-            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega)
-            have n3 := hne 3 (by omega); have n4 := hne 4 (by omega); have n5 := hne 5 (by omega)
+            have n0 := hne 0 (show 0 ≠ 6 from by decide); have n1 := hne 1 (show 1 ≠ 6 from by decide)
+            have n2 := hne 2 (show 2 ≠ 6 from by decide); have n3 := hne 3 (show 3 ≠ 6 from by decide)
+            have n4 := hne 4 (show 4 ≠ 6 from by decide); have n5 := hne 5 (show 5 ≠ 6 from by decide)
             simp [n0, n1, n2, n3, n4, n5]
         have hfind : ∀ t : Fin 7, findIdxP7 H t.val = ((invPerm HPerm).val t).val := fun t =>
           hfind_aux t ((invPerm HPerm).val t) (congrArg Fin.val (HPerm.val_invPerm t))

@@ -1,3 +1,5 @@
+import Perm2413Record.Stationarity
+
 /-!
 # Exact Finite-`n` Order-7 Flag-Algebra SOS Overlap Bounds (Tiers `(1,4)`, `(3,5)`, `(5,6)`)
 
@@ -7,8 +9,6 @@ Proves for EVERY `n : Nat` and EVERY `σ : Perm n`:
 2. `sumInc7_sos35_ge`: `-(140 * maxVecBound^2 * n^6) ≤ 2 * sumInc7 n (sos35Single ∘ std)`
 3. `sumInc7_sos56_ge`: `-(157 * maxVecBound^2 * n^6) ≤ 2 * sumInc7 n (sos56Single ∘ std)`
 -/
-
-import Perm2413Record.Stationarity
 
 namespace Perm2413Record
 

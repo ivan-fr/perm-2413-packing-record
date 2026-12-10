@@ -42,12 +42,12 @@ theorem sumInt_congr {n : Nat} {f g : Fin n → Int} (h : ∀ i, f i = g i) :
 theorem sumInt_zero (n : Nat) : sumInt n (fun _ => 0) = 0 := by
   induction n with
   | zero => rfl
-  | succ n ih => simp only [sumInt, ih]; omega
+  | succ n ih => rw [sumInt, ih]; rfl
 
 theorem sumNat_zero (n : Nat) : sumNat n (fun _ => 0) = 0 := by
   induction n with
   | zero => rfl
-  | succ n ih => simp only [sumNat, ih]; omega
+  | succ n ih => rw [sumNat, ih]
 
 theorem sumNat_add {n : Nat} (f g : Fin n → Nat) :
     sumNat n (fun i => f i + g i) = sumNat n f + sumNat n g := by
@@ -219,16 +219,16 @@ theorem sumInt_single {n : Nat} (k : Fin n) (c : Int) :
         intro heq; have hv := congrArg Fin.val heq; dsimp at hv; omega
       have hmatch : ∀ i : Fin n, (i.castSucc = k) ↔ (i = k') := by
         intro i; constructor
-        · intro h; exact Fin.ext (congrArg Fin.val h)
-        · intro h; exact Fin.ext (congrArg Fin.val h)
+        · intro h; have hv := congrArg Fin.val h; exact Fin.ext hv
+        · intro h; have hv := congrArg Fin.val h; exact Fin.ext hv
       have h1 : sumInt n (fun i : Fin n => if i.castSucc = k then c else 0) =
                 sumInt n (fun i : Fin n => if i = k' then c else 0) := by
         apply sumInt_congr; intro i
         by_cases hi : i = k'
         · have hi' : i.castSucc = k := (hmatch i).mpr hi
-          simp [hi, hi']
+          split <;> split <;> first | rfl | contradiction
         · have hi' : i.castSucc ≠ k := fun h => hi ((hmatch i).mp h)
-          simp [hi, hi']
+          split <;> split <;> first | rfl | contradiction
       rw [h1, ih k']; simp [hne]
 
 theorem sumNat_single {n : Nat} (k : Fin n) (c : Nat) :
@@ -264,9 +264,9 @@ theorem sumInt_bij {n : Nat} (e eInv : Fin n → Fin n)
     apply sumInt_congr; intro i
     by_cases hi : i = eInv j
     · have hj' : j = e i := (hiff i).mpr hi
-      simp [hi, hj']
+      split <;> split <;> first | rfl | contradiction
     · have hj' : j ≠ e i := fun h => hi ((hiff i).mp h)
-      simp [hi, hj']
+      split <;> split <;> first | rfl | contradiction
   rw [hrew, sumInt_single]
 
 theorem sumNat_bij {n : Nat} (e eInv : Fin n → Fin n)
@@ -305,7 +305,7 @@ private theorem dropVal_inj {n : Nat} (y x1 x2 : Fin (n + 1)) (h1 : x1 ≠ y) (h
   have hne1 : x1.val ≠ y.val := fun hv => h1 (Fin.ext hv)
   have hne2 : x2.val ≠ y.val := fun hv => h2 (Fin.ext hv)
   split at heq <;> split at heq
-  · exact Fin.ext (congrArg Fin.val heq)
+  · have hv := congrArg Fin.val heq; exact Fin.ext hv
   · have hv := congrArg Fin.val heq; dsimp at hv; omega
   · have hv := congrArg Fin.val heq; dsimp at hv; omega
   · have hv := congrArg Fin.val heq; dsimp at hv; exact Fin.ext (by omega)
@@ -327,7 +327,8 @@ private theorem no_inj_succ : ∀ n : Nat, ∀ f : Fin (n + 1) → Fin n,
       intro i j heq
       have hf := dropVal_inj y (f i.castSucc) (f j.castSucc) (hne i) (hne j) heq
       have hcs := hinj i.castSucc j.castSucc hf
-      exact Fin.ext (congrArg Fin.val hcs)
+      have hv := congrArg Fin.val hcs
+      exact Fin.ext hv
     exact no_inj_succ n g hginj
 
 /-- Every injection `Fin n → Fin n` is surjective! -/
@@ -404,41 +405,37 @@ private theorem findPreAux_none {n : Nat} (σ : Perm n) (y : Fin n) :
         rw [this]; exact hne
       · exact findPreAux_none σ y k (by omega) h i (by omega)
 
+private def invPermValAux {n : Nat} (σ : Perm n) (y : Fin n) :
+    (opt : Option (Fin n)) → (opt = findPreAux σ y n (Nat.le_refl n)) → Fin n
+  | some x, _ => x
+  | none, h =>
+    False.elim (by
+      let ⟨x, hx⟩ := σ.surj y
+      exact findPreAux_none σ y n (Nat.le_refl n) h.symm x x.isLt hx)
+
+private theorem invPermValAux_spec {n : Nat} (σ : Perm n) (y : Fin n)
+    (opt : Option (Fin n)) (h : opt = findPreAux σ y n (Nat.le_refl n)) :
+    σ.val (invPermValAux σ y opt h) = y := by
+  cases opt with
+  | some x =>
+    exact findPreAux_some σ y n (Nat.le_refl n) x h.symm
+  | none =>
+    exfalso
+    let ⟨x, hx⟩ := σ.surj y
+    exact findPreAux_none σ y n (Nat.le_refl n) h.symm x x.isLt hx
+
 /-- Computable inverse permutation `invPerm σ : Perm n` (zero `Classical.choice`!). -/
 def invPerm {n : Nat} (σ : Perm n) : Perm n where
-  val y :=
-    match h : findPreAux σ y n (Nat.le_refl n) with
-    | some x => x
-    | none =>
-      False.elim (by
-        let ⟨x, hx⟩ := σ.surj y
-        exact findPreAux_none σ y n (Nat.le_refl n) h x x.isLt hx)
+  val y := invPermValAux σ y (findPreAux σ y n (Nat.le_refl n)) rfl
   inj y1 y2 heq := by
-    dsimp only at heq
-    cases h1 : findPreAux σ y1 n (Nat.le_refl n) with
-    | none =>
-      exfalso; let ⟨x, hx⟩ := σ.surj y1
-      exact findPreAux_none σ y1 n (Nat.le_refl n) h1 x x.isLt hx
-    | some x1 =>
-      cases h2 : findPreAux σ y2 n (Nat.le_refl n) with
-      | none =>
-        exfalso; let ⟨x, hx⟩ := σ.surj y2
-        exact findPreAux_none σ y2 n (Nat.le_refl n) h2 x x.isLt hx
-      | some x2 =>
-        rw [h1, h2] at heq
-        have hx1 := findPreAux_some σ y1 n (Nat.le_refl n) x1 h1
-        have hx2 := findPreAux_some σ y2 n (Nat.le_refl n) x2 h2
-        rw [← hx1, ← hx2, heq]
+    have h1 := invPermValAux_spec σ y1 (findPreAux σ y1 n (Nat.le_refl n)) rfl
+    have h2 := invPermValAux_spec σ y2 (findPreAux σ y2 n (Nat.le_refl n)) rfl
+    rw [← h1, ← h2]
+    exact congrArg σ.val heq
 
 theorem Perm.val_invPerm {n : Nat} (σ : Perm n) (y : Fin n) :
-    σ.val ((invPerm σ).val y) = y := by
-  dsimp only [invPerm]
-  cases h : findPreAux σ y n (Nat.le_refl n) with
-  | none =>
-    exfalso; let ⟨x, hx⟩ := σ.surj y
-    exact findPreAux_none σ y n (Nat.le_refl n) h x x.isLt hx
-  | some x =>
-    exact findPreAux_some σ y n (Nat.le_refl n) x h
+    σ.val ((invPerm σ).val y) = y :=
+  invPermValAux_spec σ y (findPreAux σ y n (Nat.le_refl n)) rfl
 
 theorem Perm.invPerm_val {n : Nat} (σ : Perm n) (x : Fin n) :
     (invPerm σ).val (σ.val x) = x :=
@@ -459,7 +456,7 @@ theorem finRev_inj {n : Nat} {i j : Fin n} (h : finRev i = finRev j) : i = j := 
 /-- 90-degree counterclockwise rotation (`D4Elem::InvRev`: `(x, y) ↦ (n - 1 - y, x)`). -/
 def rot90 {n : Nat} (σ : Perm n) : Perm n where
   val i := (invPerm σ).val (finRev i)
-  inj i j h := finRev_inj ((invPerm σ).inj _ _ h)
+  inj _ _ h := finRev_inj ((invPerm σ).inj _ _ h)
 
 /-- Key geometric characterization of `rot90`: `(rot90 σ).val (finRev (σ.val x)) = x`. -/
 theorem rot90_spec {n : Nat} (σ : Perm n) (x : Fin n) :
@@ -509,56 +506,51 @@ def choose4 (n : Nat) : Nat := n * (n - 1) * (n - 2) * (n - 3) / 24
 def choose7 (n : Nat) : Nat :=
   n * (n - 1) * (n - 2) * (n - 3) * (n - 4) * (n - 5) * (n - 6) / 5040
 
+private theorem dvd2_consec (k : Nat) : ∃ t, k * (k + 1) = 2 * t := by
+  induction k with
+  | zero => exact ⟨0, rfl⟩
+  | succ k ih =>
+    let ⟨t, ht⟩ := ih
+    refine ⟨t + (k + 1), ?_⟩
+    calc (k + 1) * (k + 2)
+        = (k + 1) * k + (k + 1) * 2 := by rw [Nat.mul_add]
+      _ = k * (k + 1) + 2 * (k + 1) := by rw [Nat.mul_comm (k + 1) k, Nat.mul_comm (k + 1) 2]
+      _ = 2 * t + 2 * (k + 1) := by rw [ht]
+      _ = 2 * (t + (k + 1)) := by rw [← Nat.mul_add]
+
+private theorem dvd6_consec (k : Nat) : ∃ t, k * (k + 1) * (k + 2) = 6 * t := by
+  induction k with
+  | zero => exact ⟨0, rfl⟩
+  | succ k ih =>
+    let ⟨t, ht⟩ := ih
+    let ⟨s, hs⟩ := dvd2_consec (k + 1)
+    refine ⟨t + s, ?_⟩
+    calc (k + 1) * (k + 2) * (k + 3)
+        = (k + 1) * (k + 2) * k + (k + 1) * (k + 2) * 3 := by rw [Nat.mul_add]
+      _ = k * (k + 1) * (k + 2) + 3 * ((k + 1) * (k + 2)) := by
+          rw [Nat.mul_comm ((k + 1) * (k + 2)) k, Nat.mul_assoc k (k + 1) (k + 2),
+              Nat.mul_comm ((k + 1) * (k + 2)) 3]
+      _ = 6 * t + 3 * (2 * s) := by rw [ht, hs]
+      _ = 6 * t + 6 * s := by rw [← Nat.mul_assoc]
+      _ = 6 * (t + s) := by rw [← Nat.mul_add]
+
 /-- Helper: `6 ∣ n * (n - 1) * (n - 2)`. -/
 theorem dvd6_falling3 (n : Nat) : 6 ∣ n * (n - 1) * (n - 2) := by
-  by_cases h0 : n % 6 = 0
-  · exact ⟨(n / 6) * (n - 1) * (n - 2), by
-      have : n = 6 * (n / 6) := by omega
-      conv => lhs; rw [this]
-      rw [Nat.mul_assoc, Nat.mul_assoc]⟩
-  · by_cases h1 : n % 6 = 1
-    · cases n with
-      | zero => omega
-      | succ m =>
-        have : m = 6 * (m / 6) := by omega
-        exact ⟨(m + 1) * (m / 6) * (m - 1), by
-          have h1' : m + 1 - 1 = m := by omega
-          have h2' : m + 1 - 2 = m - 1 := by omega
-          rw [h1', h2']
-          conv => lhs; rw [this]
-          rw [Nat.mul_left_comm (m + 1) 6 (m / 6), Nat.mul_assoc]⟩
-    · by_cases h2 : n % 6 = 2
-      · have h2' : n - 2 = 6 * ((n - 2) / 6) := by omega
-        exact ⟨n * (n - 1) * ((n - 2) / 6), by
-          conv => lhs; rw [h2']
-          rw [Nat.mul_left_comm (n * (n - 1)) 6 ((n - 2) / 6)]⟩
-      · by_cases h3 : n % 6 = 3
-        · have ha : n = 3 * (n / 3) := by omega
-          have hb : n - 1 = 2 * ((n - 1) / 2) := by omega
-          exact ⟨(n / 3) * ((n - 1) / 2) * (n - 2), by
-            conv => lhs; rw [ha, hb]
-            calc 3 * (n / 3) * (2 * ((n - 1) / 2)) * (n - 2)
-                = (3 * 2) * ((n / 3) * ((n - 1) / 2)) * (n - 2) := by
-                  rw [Nat.mul_assoc 3, Nat.mul_left_comm (n / 3) 2, ← Nat.mul_assoc 3 2, Nat.mul_assoc (3 * 2)]
-              _ = 6 * ((n / 3) * ((n - 1) / 2) * (n - 2)) := by rw [Nat.mul_assoc]⟩
-        · by_cases h4 : n % 6 = 4
-          · have ha : n = 2 * (n / 2) := by omega
-            have hb : n - 1 = 3 * ((n - 1) / 3) := by omega
-            exact ⟨(n / 2) * ((n - 1) / 3) * (n - 2), by
-              conv => lhs; rw [ha, hb]
-              calc 2 * (n / 2) * (3 * ((n - 1) / 3)) * (n - 2)
-                  = (2 * 3) * ((n / 2) * ((n - 1) / 3)) * (n - 2) := by
-                    rw [Nat.mul_assoc 2, Nat.mul_left_comm (n / 2) 3, ← Nat.mul_assoc 2 3, Nat.mul_assoc (2 * 3)]
-                _ = 6 * ((n / 2) * ((n - 1) / 3) * (n - 2)) := by rw [Nat.mul_assoc]⟩
-          · have h5 : n % 6 = 5 := by omega
-            have ha : n - 1 = 2 * ((n - 1) / 2) := by omega
-            have hb : n - 2 = 3 * ((n - 2) / 3) := by omega
-            exact ⟨n * ((n - 1) / 2) * ((n - 2) / 3), by
-              conv => lhs; rw [ha, hb]
-              calc n * (2 * ((n - 1) / 2)) * (3 * ((n - 2) / 3))
-                  = (2 * 3) * (n * ((n - 1) / 2) * ((n - 2) / 3)) := by
-                    rw [Nat.mul_left_comm n 2, Nat.mul_assoc 2, Nat.mul_left_comm (n * ((n - 1) / 2)) 3, ← Nat.mul_assoc 2 3]
-                _ = 6 * (n * ((n - 1) / 2) * ((n - 2) / 3)) := rfl⟩
+  match n with
+  | 0 => exact ⟨0, rfl⟩
+  | 1 => exact ⟨0, rfl⟩
+  | 2 => exact ⟨0, rfl⟩
+  | k + 3 =>
+    let ⟨t, ht⟩ := dvd6_consec (k + 1)
+    refine ⟨t, ?_⟩
+    have hsub1 : k + 3 - 1 = k + 2 := rfl
+    have hsub2 : k + 3 - 2 = k + 1 := rfl
+    rw [hsub1, hsub2]
+    calc (k + 3) * (k + 2) * (k + 1)
+        = (k + 1) * ((k + 3) * (k + 2)) := Nat.mul_comm _ _
+      _ = (k + 1) * ((k + 2) * (k + 3)) := by rw [Nat.mul_comm (k + 3) (k + 2)]
+      _ = (k + 1) * (k + 2) * (k + 3) := (Nat.mul_assoc _ _ _).symm
+      _ = 6 * t := ht
 
 /-- `sumNat` of strictly increasing 3-tuples equals `choose3 n`. -/
 def countInc3 (n : Nat) : Nat :=
@@ -602,7 +594,7 @@ theorem count2413_le_pow4 {n : Nat} (σ : Perm n) : count2413 σ ≤ n ^ 4 := by
 private theorem exists_max_nat_le (P : Nat → Prop) :
     ∀ B : Nat, (∃ c, c ≤ B ∧ P c) → (∀ c, P c → c ≤ B) →
       ∃ m, P m ∧ ∀ c, P c → c ≤ m
-  | 0, ⟨c, hc, hPc⟩, hub => ⟨0, by have : c = 0 := by omega; rw [← this]; exact hPc, fun x hx => hub x hx⟩
+  | 0, ⟨c, hc, hPc⟩, hub => ⟨0, (Nat.eq_zero_of_le_zero hc) ▸ hPc, fun x hx => hub x hx⟩
   | B + 1, hex, hub => by
     by_cases htop : P (B + 1)
     · exact ⟨B + 1, htop, hub⟩
@@ -691,11 +683,13 @@ theorem sum_deg2413 {n : Nat} (σ : Perm n) :
             is2413 (σ.val i0).val (σ.val i1).val (σ.val i2).val (σ.val i3).val = true
          then 1 else 0) = 0 := by
       intro v
-      rw [if_neg]
-      intro hc
-      exact hcond hc.2
-    rw [sumNat_congr hz, sumNat_zero, if_neg hcond]
-    rfl
+      split
+      · rename_i hc; exfalso; exact hcond hc.2
+      · rfl
+    rw [sumNat_congr hz, sumNat_zero]
+    split
+    · exfalso; exact hcond ‹_›
+    · rfl
 
 -- ============================================================================
 -- 4. Compact 7-Point Representation `P7` & Comparison-Only Lehmer Encoders

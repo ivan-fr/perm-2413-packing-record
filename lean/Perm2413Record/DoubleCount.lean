@@ -1,3 +1,6 @@
+import Perm2413Record.Defs
+import Perm2413Record.Cert.OrbitCover
+
 /-!
 # Universal Finite Double-Counting, `C_4` Rotation Averaging, and Binomial Identities
 
@@ -10,9 +13,6 @@
 - Exact Pascal identities: `countInc3 m = choose3 m`, `countInc4 n = choose4 n`, and
   `35 * countInc7 n = choose4 n * choose3 (n - 4)`.
 -/
-
-import Perm2413Record.Defs
-import Perm2413Record.Cert.OrbitCover
 
 namespace Perm2413Record
 

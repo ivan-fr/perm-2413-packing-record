@@ -1,3 +1,5 @@
+import Perm2413Record.RotationAndBinom
+
 /-!
 # Exact Finite Delete-and-Duplicate Lemma & Order-7 Vertex-Stationarity Bound
 
@@ -9,8 +11,6 @@
 - `sumInc7_statSingle_bound`: for every maximizer `σ : Perm n` (`1 ≤ n`),
   `-(15 * maxStatBound * n ^ 6) ≤ sumInc7 n (fun W => statSingle (standardizeP7 (subRawP7 σ W)))`.
 -/
-
-import Perm2413Record.RotationAndBinom
 
 namespace Perm2413Record
 

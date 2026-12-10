@@ -1,3 +1,5 @@
+import Perm2413Record.DoubleCount
+
 /-!
 # `C_4` Rotation Invariance, Order-7 Averaging of `count2413`, and Exact Binomial Identities
 
@@ -10,8 +12,6 @@
 - Exact binomial identities: `countInc3 m = choose3 m`, `countInc4 n = choose4 n`, and
   `35 * countInc7 n = choose4 n * choose3 (n - 4)`.
 -/
-
-import Perm2413Record.DoubleCount
 
 namespace Perm2413Record
 

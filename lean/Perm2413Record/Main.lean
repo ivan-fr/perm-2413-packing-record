@@ -1,3 +1,6 @@
+import Perm2413Record.FlagAlgebra
+import Perm2413Record.Cert.AllHosts
+
 /-!
 # World-Record Pure-Kernel Lean 4.36.0 Upper Bound on the Packing Density of `2413`
 
@@ -17,9 +20,6 @@ axioms, pure-kernel verified, zero permutons, zero Regularity Lemma):
 
 Author: Ivan Besevic (Independent Researcher).
 -/
-
-import Perm2413Record.FlagAlgebra
-import Perm2413Record.Cert.AllHosts
 
 namespace Perm2413Record
 

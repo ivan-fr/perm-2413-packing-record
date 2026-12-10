@@ -89,7 +89,7 @@ private def srcIdx {n : Nat} (u v i : Fin n) : Fin n :=
     else i
   else
     if i.val < v.val then i
-    else if i.val < u.val then ⟨i.val + 1, by have := u.isLt; omega⟩
+    else if hi2 : i.val < u.val then ⟨i.val + 1, by have := u.isLt; omega⟩
     else if i.val = u.val then u
     else i
 
@@ -97,7 +97,7 @@ private def srcIdx {n : Nat} (u v i : Fin n) : Fin n :=
 private def emb1 {n : Nat} (u v x : Fin n) : Fin n :=
   if h : u.val < v.val then
     if x.val ≤ u.val then x
-    else if x.val < v.val then ⟨x.val + 1, by have := v.isLt; omega⟩
+    else if hx2 : x.val < v.val then ⟨x.val + 1, by have := v.isLt; omega⟩
     else x
   else
     if x.val < v.val then x
@@ -133,7 +133,7 @@ private theorem delDupVal_inj {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠
     · simp only [hlt, ↓reduceDIte, ↓reduceIte] at hval hi hj
       by_cases i1 : i.val < v.val <;> by_cases i2 : i.val < u.val <;>
       by_cases j1 : j.val < v.val <;> by_cases j2 : j.val < u.val <;>
-        (simp only [i1, i2, j1, j2, hi, hj, ↓reduceIte] at hval; exact Fin.ext (by omega))
+        (simp only [i1, i2, j1, j2, hi, hj, ↓reduceIte, ↓reduceDIte] at hval; exact Fin.ext (by omega))
 
 /-- Permutation obtained by deleting `v` and duplicating `u` in `σ : Perm n`. -/
 def delDup {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v) : Perm n :=
@@ -173,7 +173,7 @@ private theorem count_both_le {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠
         cases hb_mem with
         | inl hb0 => rw [← ha0, ← hb0] at hab; omega
         | inr hb123 => cases hb123 with
-          | inl hb1 => simp [ha0, hb1]
+          | inl hb1 => rw [ha0, hb1]; simp only [and_self, ↓reduceIte]; omega
           | inr hb23 => cases hb23 with
             | inl hb2 => rw [ha0, hb2]; simp only [and_self, ↓reduceIte]; omega
             | inr hb3 => rw [ha0, hb3]; simp only [and_self, ↓reduceIte]; omega
@@ -305,7 +305,7 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
     · simp only [hlt, ↓reduceDIte, ↓reduceIte]
       by_cases h1 : x.val ≤ u.val
       · simp only [h1, ↓reduceIte]; omega
-      · by_cases h2 : x.val < v.val <;> (simp only [h1, h2, ↓reduceIte]; omega)
+      · by_cases h2 : x.val < v.val <;> (simp only [h1, h2, ↓reduceIte, ↓reduceDIte]; omega)
     · simp only [hlt, ↓reduceDIte, ↓reduceIte]
       by_cases h1 : x.val < v.val
       · simp only [h1, ↓reduceIte]; omega
@@ -318,15 +318,15 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
       by_cases h1 : x.val ≤ u.val
       · simp only [h1, ↓reduceIte]
       · by_cases h2 : x.val < v.val
-        · simp only [h1, h2, ↓reduceIte, show ¬(x.val + 1 ≤ u.val) by omega,
+        · simp only [h1, h2, ↓reduceIte, ↓reduceDIte, show ¬(x.val + 1 ≤ u.val) by omega,
                      show ¬(x.val + 1 = u.val + 1) by omega, show x.val + 1 ≤ v.val by omega]; omega
-        · simp only [h1, h2, ↓reduceIte, show ¬(x.val = u.val + 1) by omega, show ¬(x.val ≤ v.val) by omega]
+        · simp only [h1, h2, ↓reduceIte, ↓reduceDIte, show ¬(x.val = u.val + 1) by omega, show ¬(x.val ≤ v.val) by omega]
     · simp only [hlt, ↓reduceDIte]
       by_cases h1 : x.val < v.val
       · simp only [h1, ↓reduceIte]
       · by_cases h2 : x.val ≤ u.val
-        · simp only [h1, h2, ↓reduceIte, show ¬(x.val - 1 < v.val) by omega, show x.val - 1 < u.val by omega]; omega
-        · simp only [h1, h2, ↓reduceIte, show ¬(x.val < u.val) by omega, show ¬(x.val = u.val) by omega]
+        · simp only [h1, h2, ↓reduceIte, ↓reduceDIte, show ¬(x.val - 1 < v.val) by omega, show x.val - 1 < u.val by omega]; omega
+        · simp only [h1, h2, ↓reduceIte, ↓reduceDIte, show ¬(x.val < u.val) by omega, show ¬(x.val = u.val) by omega]
   have hemb1_lt : ∀ x y : Fin n, x ≠ v → y ≠ v → x.val < y.val → (emb1 u v x).val < (emb1 u v y).val := by
     intro x y hxv hyv hxy
     have hxne : x.val ≠ v.val := fun h => hxv (Fin.ext h)
@@ -335,7 +335,7 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
     · simp only [hlt, ↓reduceDIte]
       by_cases x1 : x.val ≤ u.val <;> by_cases x2 : x.val < v.val <;>
       by_cases y1 : y.val ≤ u.val <;> by_cases y2 : y.val < v.val <;>
-        (simp only [x1, x2, y1, y2, ↓reduceIte]; omega)
+        (simp only [x1, x2, y1, y2, ↓reduceIte, ↓reduceDIte]; omega)
     · simp only [hlt, ↓reduceDIte]
       by_cases x1 : x.val < v.val <;> by_cases x2 : x.val ≤ u.val <;>
       by_cases y1 : y.val < v.val <;> by_cases y2 : y.val ≤ u.val <;>
@@ -353,7 +353,7 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
       simp only [↓reduceIte, hyu]
       by_cases hlt : u.val < v.val
       · simp only [hlt, ↓reduceDIte, ↓reduceIte]
-        by_cases y1 : y.val ≤ u.val <;> by_cases y2 : y.val < v.val <;> (simp only [y1, y2, ↓reduceIte]; omega)
+        by_cases y1 : y.val ≤ u.val <;> by_cases y2 : y.val < v.val <;> (simp only [y1, y2, ↓reduceIte, ↓reduceDIte]; omega)
       · simp only [hlt, ↓reduceDIte, ↓reduceIte]
         by_cases y1 : y.val < v.val <;> by_cases y2 : y.val ≤ u.val <;> (simp only [y1, y2, ↓reduceIte]; omega)
     · subst y
@@ -361,7 +361,7 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
       simp only [↓reduceIte, hxu]
       by_cases hlt : u.val < v.val
       · simp only [hlt, ↓reduceDIte, ↓reduceIte]
-        by_cases x1 : x.val ≤ u.val <;> by_cases x2 : x.val < v.val <;> (simp only [x1, x2, ↓reduceIte]; omega)
+        by_cases x1 : x.val ≤ u.val <;> by_cases x2 : x.val < v.val <;> (simp only [x1, x2, ↓reduceIte, ↓reduceDIte]; omega)
       · simp only [hlt, ↓reduceDIte, ↓reduceIte]
         by_cases x1 : x.val < v.val <;> by_cases x2 : x.val ≤ u.val <;> (simp only [x1, x2, ↓reduceIte]; omega)
     · simp only [hxu, hyu, ↓reduceIte]
@@ -460,14 +460,14 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
         by_cases j1 : j.val ≤ u.val
         · simp only [j1, ↓reduceIte]
         · by_cases j2 : j.val ≤ v.val
-          · simp only [j1, j2, hj, ↓reduceIte, show ¬(j.val - 1 ≤ u.val) by omega, show j.val - 1 < v.val by omega]; omega
-          · simp only [j1, j2, hj, ↓reduceIte, show ¬(j.val < v.val) by omega]
+          · simp only [j1, j2, hj, ↓reduceIte, ↓reduceDIte, show ¬(j.val - 1 ≤ u.val) by omega, show j.val - 1 < v.val by omega]; omega
+          · simp only [j1, j2, hj, ↓reduceIte, ↓reduceDIte, show ¬(j.val < v.val) by omega]
       · simp only [hlt, ↓reduceDIte, ↓reduceIte] at hj ⊢
         by_cases j1 : j.val < v.val
         · simp only [j1, ↓reduceIte]
         · by_cases j2 : j.val < u.val
-          · simp only [j1, j2, hj, ↓reduceIte, show ¬(j.val + 1 < v.val) by omega, show j.val + 1 ≤ u.val by omega]; omega
-          · simp only [j1, j2, hj, ↓reduceIte, show ¬(j.val ≤ u.val) by omega]
+          · simp only [j1, j2, hj, ↓reduceIte, ↓reduceDIte, show ¬(j.val + 1 < v.val) by omega, show j.val + 1 ≤ u.val by omega]; omega
+          · simp only [j1, j2, hj, ↓reduceIte, ↓reduceDIte, show ¬(j.val ≤ u.val) by omega]
   -- Bound 1: `count2413 σ ≤ part1 + deg2413 σ v` (via bijection `b1`)!
   have hpart1 : count2413 σ ≤ part1 + deg2413 σ v := by
     have hp1_eq : part1 = sumNat n fun i0 => sumNat n fun i1 => sumNat n fun i2 => sumNat n fun i3 =>
@@ -1007,7 +1007,9 @@ theorem overlap33_bound {n : Nat} (B : Int) (hB : 0 ≤ B)
          (if a1 = b0 then B else 0) + (if a1 = b1 then B else 0) + (if a1 = b2 then B else 0) +
          (if a2 = b0 then B else 0) + (if a2 = b1 then B else 0) + (if a2 = b2 then B else 0)) =
       9 * B * (n : Int) ^ 6 := by
-    simp only [sumInt_add, hkill_b0, hkill_b1, hkill_b2, sumInt_const, hpow6]
+    simp only [sumInt_add]
+    simp only [hkill_b0, hkill_b1, hkill_b2]
+    simp only [sumInt_const, hpow6]
     rw [Int.mul_assoc 9 B]; omega
   constructor
   · rw [← hsum9, ← sumInt_neg]; simp only [← sumInt_neg]
@@ -1019,10 +1021,10 @@ theorem overlap33_bound {n : Nat} (B : Int) (hB : 0 ≤ B)
       have hge := le_sum9_ite B hB (a0 = b0) (a0 = b1) (a0 = b2) (a1 = b0) (a1 = b1) (a1 = b2) (a2 = b0) (a2 = b1) (a2 = b2) h
       omega
     · rw [if_neg h]
-      have : ∀ (P : Prop) [Decidable P], (if P then B else 0) ≥ 0 := fun P _ => by split <;> omega
-      have := this (a0 = b0); have := this (a0 = b1); have := this (a0 = b2)
-      have := this (a1 = b0); have := this (a1 = b1); have := this (a1 = b2)
-      have := this (a2 = b0); have := this (a2 = b1); have := this (a2 = b2)
+      have hnn : ∀ (P : Prop) [Decidable P], (if P then B else 0) ≥ 0 := fun P _ => by split <;> omega
+      have n0 := hnn (a0 = b0); have n1 := hnn (a0 = b1); have n2 := hnn (a0 = b2)
+      have n3 := hnn (a1 = b0); have n4 := hnn (a1 = b1); have n5 := hnn (a1 = b2)
+      have n6 := hnn (a2 = b0); have n7 := hnn (a2 = b1); have n8 := hnn (a2 = b2)
       omega
   · rw [← hsum9]
     apply sumInt_le; intro v; apply sumInt_le; intro a0; apply sumInt_le; intro a1; apply sumInt_le; intro a2
@@ -1033,10 +1035,10 @@ theorem overlap33_bound {n : Nat} (B : Int) (hB : 0 ≤ B)
       have hge := le_sum9_ite B hB (a0 = b0) (a0 = b1) (a0 = b2) (a1 = b0) (a1 = b1) (a1 = b2) (a2 = b0) (a2 = b1) (a2 = b2) h
       omega
     · rw [if_neg h]
-      have : ∀ (P : Prop) [Decidable P], (if P then B else 0) ≥ 0 := fun P _ => by split <;> omega
-      have := this (a0 = b0); have := this (a0 = b1); have := this (a0 = b2)
-      have := this (a1 = b0); have := this (a1 = b1); have := this (a1 = b2)
-      have := this (a2 = b0); have := this (a2 = b1); have := this (a2 = b2)
+      have hnn : ∀ (P : Prop) [Decidable P], (if P then B else 0) ≥ 0 := fun P _ => by split <;> omega
+      have n0 := hnn (a0 = b0); have n1 := hnn (a0 = b1); have n2 := hnn (a0 = b2)
+      have n3 := hnn (a1 = b0); have n4 := hnn (a1 = b1); have n5 := hnn (a1 = b2)
+      have n6 := hnn (a2 = b0); have n7 := hnn (a2 = b1); have n8 := hnn (a2 = b2)
       omega
 
 /-- **Main Order-7 Finite Vertex-Stationarity Bound**:
@@ -1066,7 +1068,8 @@ theorem sumInc7_statSingle_bound {n : Nat} (hn : 1 ≤ n) (σ : Perm n)
     have hn_pos : (0 : Int) < (n : Int) := by omega
     suffices -(6 * maxStatBound * (n : Int) ^ 7) ≤ (n : Int) * (sumInt n fun v => (deg2413 σ v : Int) * hW v) by
       have h7 : -(6 * maxStatBound * (n : Int) ^ 7) = (n : Int) * (-(6 * maxStatBound * (n : Int) ^ 6)) := by
-        rw [Int.mul_neg, Int.pow_succ, Int.mul_comm (n : Int) (6 * maxStatBound * (n : Int) ^ 6), Int.mul_assoc]
+        have hp : (n : Int) ^ 7 = (n : Int) ^ 6 * (n : Int) := Int.pow_succ (n : Int) 6
+        rw [hp, Int.mul_neg, ← Int.mul_assoc (6 * maxStatBound), Int.mul_comm (n : Int)]
       rw [h7] at this
       exact Int.le_of_mul_le_mul_left this hn_pos
     have hshift : (n : Int) * (sumInt n fun v => (deg2413 σ v : Int) * hW v) =
@@ -1112,7 +1115,8 @@ theorem sumInc7_statSingle_bound {n : Nat} (hn : 1 ≤ n) (σ : Perm n)
     have hs := sumInt_le (f := fun _ => -(6 * maxStatBound * (n : Int) ^ 6)) hpt
     rw [sumInt_const] at hs
     have h7 : (n : Int) * (-(6 * maxStatBound * (n : Int) ^ 6)) = -(6 * maxStatBound * (n : Int) ^ 7) := by
-      rw [Int.mul_neg, Int.pow_succ, Int.mul_comm (n : Int) (6 * maxStatBound * (n : Int) ^ 6), Int.mul_assoc]
+      have hp : (n : Int) ^ 7 = (n : Int) ^ 6 * (n : Int) := Int.pow_succ (n : Int) 6
+      rw [hp, Int.mul_neg, ← Int.mul_assoc (6 * maxStatBound), Int.mul_comm (n : Int)]
     rw [h7] at hs; exact hs
   -- Step 2: Expand `∑_v deg2413 σ v * hW v = sumDistinct7 n G + overlap`!
   let G : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Int :=

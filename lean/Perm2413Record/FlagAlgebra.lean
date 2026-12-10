@@ -484,7 +484,9 @@ private theorem overlap22_bound {n : Nat} (B : Int) (hB : 0 ≤ B)
        sumInt n fun a0 => sumInt n fun a1 => sumInt n fun b0 => sumInt n fun b1 =>
          (if a0 = b0 then B else 0) + (if a0 = b1 then B else 0) +
          (if a1 = b0 then B else 0) + (if a1 = b1 then B else 0)) = 4 * B * (n : Int) ^ 6 := by
-    simp only [sumInt_add, hkb0, hkb1, sumInt_const, hpow6]
+    simp only [sumInt_add]
+    simp only [hkb0, hkb1]
+    simp only [sumInt_const, hpow6]
     rw [Int.mul_assoc 4 B]; omega
   rw [← hsum4]
   apply sumInt_le; intro r0; apply sumInt_le; intro r1; apply sumInt_le; intro r2

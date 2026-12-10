@@ -156,13 +156,12 @@ private theorem sos14_one_vec_ge {n : Nat} (σ : Perm n) (v : BTree Int) (hv : v
   have hG_bnd : ∀ r a0 a1 a2 b0 b1 b2, -(maxVecBound * maxVecBound) ≤ G r a0 a1 a2 b0 b1 b2 ∧
       G r a0 a1 a2 b0 b1 b2 ≤ maxVecBound * maxVecBound := by
     intro r a0 a1 a2 b0 b1 b2; dsimp [G]; unfold val14At
-    have hb1 := BTree.get_bounded maxVecBound 7 v _ hv
-    have hb2 := BTree.get_bounded maxVecBound 7 v _ hv
     split <;> split
-    · exact mul_abs_le_sq maxVecBound _ _ hM0 hb1 hb2
-    · simp; exact ⟨by have := Int.mul_nonneg hM0 hM0; omega, Int.mul_nonneg hM0 hM0⟩
-    · simp; exact ⟨by have := Int.mul_nonneg hM0 hM0; omega, Int.mul_nonneg hM0 hM0⟩
-    · simp; exact ⟨by have := Int.mul_nonneg hM0 hM0; omega, Int.mul_nonneg hM0 hM0⟩
+    · exact mul_abs_le_sq maxVecBound _ _ hM0
+        (BTree.get_bounded maxVecBound 7 v _ hv) (BTree.get_bounded maxVecBound 7 v _ hv)
+    · simp only [Int.mul_zero]; have hsqM := Int.mul_nonneg hM0 hM0; exact ⟨by omega, hsqM⟩
+    · simp only [Int.zero_mul]; have hsqM := Int.mul_nonneg hM0 hM0; exact ⟨by omega, hsqM⟩
+    · simp only [Int.zero_mul]; have hsqM := Int.mul_nonneg hM0 hM0; exact ⟨by omega, hsqM⟩
   have hov := overlap33_bound (maxVecBound * maxVecBound) (Int.mul_nonneg hM0 hM0) G hG_bnd
   -- Split `sumDistinct7 n G` into `a0 < b0` plus `b0 < a0` (= `2 * sumDistinct7 n G_lt` by swapping `A ↔ B`!)
   let GLt : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Int :=
@@ -293,14 +292,21 @@ private theorem sos14_one_vec_ge {n : Nat} (σ : Perm n) (v : BTree Int) (hv : v
             (σ.val x2).val = p.get y2 ∧ (σ.val x3).val = p.get y3 ∧ rp = rp' := by
           intro a b c ha hb hc; unfold insert4 insert4NatF
           by_cases c0 : π.v0 < a
-          · simp [c0, (hpw_lt _ _ h0 ha).mpr c0, hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
-          · by_cases c1 : π.v0 < b
-            · simp [c0, c1, fun h => c0 ((hpw_lt _ _ h0 ha).mp h), (hpw_lt _ _ h0 hb).mpr c1, hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
-            · by_cases c2 : π.v0 < c
-              · simp [c0, c1, c2, fun h => c0 ((hpw_lt _ _ h0 ha).mp h), fun h => c1 ((hpw_lt _ _ h0 hb).mp h),
-                      (hpw_lt _ _ h0 hc).mpr c2, hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
-              · simp [c0, c1, c2, fun h => c0 ((hpw_lt _ _ h0 ha).mp h), fun h => c1 ((hpw_lt _ _ h0 hb).mp h),
-                      fun h => c2 ((hpw_lt _ _ h0 hc).mp h), hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
+          · have c0' := (hpw_lt _ _ h0 ha).mpr c0
+            simp [c0, c0', hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
+          · have nc0' : ¬((pick7 w0 w1 w2 w3 w4 w5 w6 π.v0).val < (pick7 w0 w1 w2 w3 w4 w5 w6 a).val) :=
+              fun h => c0 ((hpw_lt _ _ h0 ha).mp h)
+            by_cases c1 : π.v0 < b
+            · have c1' := (hpw_lt _ _ h0 hb).mpr c1
+              simp [c0, c1, nc0', c1', hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
+            · have nc1' : ¬((pick7 w0 w1 w2 w3 w4 w5 w6 π.v0).val < (pick7 w0 w1 w2 w3 w4 w5 w6 b).val) :=
+                fun h => c1 ((hpw_lt _ _ h0 hb).mp h)
+              by_cases c2 : π.v0 < c
+              · have c2' := (hpw_lt _ _ h0 hc).mpr c2
+                simp [c0, c1, c2, nc0', nc1', c2', hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
+              · have nc2' : ¬((pick7 w0 w1 w2 w3 w4 w5 w6 π.v0).val < (pick7 w0 w1 w2 w3 w4 w5 w6 c).val) :=
+                  fun h => c2 ((hpw_lt _ _ h0 hc).mp h)
+                simp [c0, c1, c2, nc0', nc1', nc2', hpg _ h0, hpg _ ha, hpg _ hb, hpg _ hc]
         have hiA := hins π.v1 π.v2 π.v3 h1 h2 h3
         have hiB := hins π.v4 π.v5 π.v6 h4 h5 h6
         dsimp only at hiA hiB ⊢
@@ -458,49 +464,44 @@ private theorem overlap22_bound {n : Nat} (B : Int) (hB : 0 ≤ B)
      sumInt n fun a0 => sumInt n fun a1 => sumInt n fun b0 => sumInt n fun b1 =>
        if (a0 = b0 ∨ a0 = b1 ∨ a1 = b0 ∨ a1 = b1) then F r0 r1 r2 a0 a1 b0 b1 else 0) ≤
     4 * B * (n : Int) ^ 6 := by
-  have h1pair : ∀ (idx : Nat), idx < 4 →
-      (sumInt n fun r0 => sumInt n fun r1 => sumInt n fun r2 =>
-       sumInt n fun a0 => sumInt n fun a1 => sumInt n fun b0 => sumInt n fun b1 =>
-         if (match idx with | 0 => a0 = b0 | 1 => a0 = b1 | 2 => a1 = b0 | _ => a1 = b1)
-         then B else 0) = B * (n : Int) ^ 6 := by
-    intro idx hidx
-    have hpow6 : ∀ c : Int, (n : Int) * ((n : Int) * ((n : Int) * ((n : Int) * ((n : Int) * ((n : Int) * c))))) = c * (n : Int) ^ 6 := by
-      intro c; simp only [Int.pow_succ, Int.pow_zero, Int.one_mul]; rw [Int.mul_comm c]; simp [Int.mul_assoc]
-    have hkb1 : ∀ (x : Fin n), (sumInt n fun b1 => if x = b1 then B else 0) = B := by
-      intro x
-      have : (sumInt n fun b1 => if x = b1 then B else 0) = (sumInt n fun b1 => if b1 = x then B else 0) := by
-        apply sumInt_congr; intro b1; by_cases h : b1 = x <;> simp [h, Ne.symm]
-      rw [this, sumInt_single]
-    have hkb0 : ∀ (x : Fin n), (sumInt n fun b0 => sumInt n fun b1 => if x = b0 then B else 0) = (n : Int) * B := by
-      intro x
-      have : ∀ b0 : Fin n, (sumInt n fun b1 => if x = b0 then B else 0) = if b0 = x then (n : Int) * B else 0 := by
-        intro b0; by_cases h : b0 = x
-        · subst h; simp [sumInt_const]
-        · simp [h, Ne.symm h, sumInt_zero]
-      rw [sumInt_congr this, sumInt_single]
-    match idx, hidx with
-    | 0, _ | 2, _ => simp only [hkb0, sumInt_const]; exact hpow6 B
-    | 1, _ | 3, _ => simp only [hkb1, sumInt_const]; exact hpow6 B
+  have hpow6 : ∀ c : Int, (n : Int) * ((n : Int) * ((n : Int) * ((n : Int) * ((n : Int) * ((n : Int) * c))))) = c * (n : Int) ^ 6 := by
+    intro c; simp only [Int.pow_succ, Int.pow_zero, Int.one_mul]; rw [Int.mul_comm c]; simp [Int.mul_assoc]
+  have hkb1 : ∀ (x : Fin n), (sumInt n fun b1 => if x = b1 then B else 0) = B := by
+    intro x
+    have : (sumInt n fun b1 => if x = b1 then B else 0) = (sumInt n fun b1 => if b1 = x then B else 0) := by
+      apply sumInt_congr; intro b1; by_cases h : b1 = x
+      · subst h; simp
+      · simp [h, Ne.symm h]
+    rw [this, sumInt_single]
+  have hkb0 : ∀ (x : Fin n), (sumInt n fun b0 => sumInt n fun b1 => if x = b0 then B else 0) = (n : Int) * B := by
+    intro x
+    have : ∀ b0 : Fin n, (sumInt n fun b1 => if x = b0 then B else 0) = if b0 = x then (n : Int) * B else 0 := by
+      intro b0; by_cases h : b0 = x
+      · subst h; simp [sumInt_const]
+      · simp [h, Ne.symm h, sumInt_zero]
+    rw [sumInt_congr this, sumInt_single]
   have hsum4 : (sumInt n fun r0 => sumInt n fun r1 => sumInt n fun r2 =>
        sumInt n fun a0 => sumInt n fun a1 => sumInt n fun b0 => sumInt n fun b1 =>
          (if a0 = b0 then B else 0) + (if a0 = b1 then B else 0) +
          (if a1 = b0 then B else 0) + (if a1 = b1 then B else 0)) = 4 * B * (n : Int) ^ 6 := by
-    simp only [sumInt_add]
-    have e0 := h1pair 0 (by decide); have e1 := h1pair 1 (by decide)
-    have e2 := h1pair 2 (by decide); have e3 := h1pair 3 (by decide)
-    dsimp only at e0 e1 e2 e3; rw [e0, e1, e2, e3, Int.mul_assoc 4 B]; omega
+    simp only [sumInt_add, hkb0, hkb1, sumInt_const, hpow6]
+    rw [Int.mul_assoc 4 B]; omega
   rw [← hsum4]
   apply sumInt_le; intro r0; apply sumInt_le; intro r1; apply sumInt_le; intro r2
   apply sumInt_le; intro a0; apply sumInt_le; intro a1; apply sumInt_le; intro b0; apply sumInt_le; intro b1
   have hf := (hF r0 r1 r2 a0 a1 b0 b1).2
+  have hnn : ∀ (P : Prop) [Decidable P], 0 ≤ (if P then B else 0) := fun P _ => by split <;> omega
+  have n0 := hnn (a0 = b0); have n1 := hnn (a0 = b1); have n2 := hnn (a1 = b0); have n3 := hnn (a1 = b1)
   by_cases h : a0 = b0 ∨ a0 = b1 ∨ a1 = b0 ∨ a1 = b1
   · rw [if_pos h]
-    by_cases c0 : a0 = b0 <;> by_cases c1 : a0 = b1 <;> by_cases c2 : a1 = b0 <;> by_cases c3 : a1 = b1 <;>
-      simp [c0, c1, c2, c3] at h ⊢ <;> omega
-  · rw [if_neg h]
-    have : ∀ (P : Prop) [Decidable P], (if P then B else 0) ≥ 0 := fun P _ => by split <;> omega
-    have := this (a0 = b0); have := this (a0 = b1); have := this (a1 = b0); have := this (a1 = b1)
-    omega
+    cases h with
+    | inl c => rw [if_pos c]; omega
+    | inr h => cases h with
+      | inl c => rw [if_pos c]; omega
+      | inr h => cases h with
+        | inl c => rw [if_pos c]; omega
+        | inr c => rw [if_pos c]; omega
+  · rw [if_neg h]; omega
 
 /-- Sort 5 `Fin n` elements (r0 < r1 < r2 and a0 < a1) and compute mask id `0..9`. -/
 private def sort5Fin {n : Nat} (r0 r1 r2 a0 a1 : Fin n) : Fin n × Fin n × Fin n × Fin n × Fin n × Nat :=
@@ -559,7 +560,8 @@ private theorem sort5Fin_pick7 {n : Nat} (w0 w1 w2 w3 w4 w5 w6 : Fin n)
       simp only [List.map_cons, insFin, insNat]
       by_cases hxy : x < y
       · simp only [hxy, (hpw_lt x y hx hy).mpr hxy, ↓reduceIte, List.map_cons]
-      · simp only [hxy, fun h => hxy ((hpw_lt x y hx hy).mp h), ↓reduceIte, List.map_cons]
+      · have hnxy : ¬((pw x).val < (pw y).val) := fun h => hxy ((hpw_lt x y hx hy).mp h)
+        simp only [hxy, hnxy, ↓reduceIte, List.map_cons]
         exact congrArg ((pw y, b) :: ·) (ih htl)
   have hlen1 : ∀ (x : Nat) (l : List (Nat × Bool)), (insNat x l).length = l.length + 1 := by
     intro x l; induction l with
@@ -674,13 +676,12 @@ private theorem sos35_one_vec_ge {n : Nat} (σ : Perm n) (s3Target : Nat) (fmap 
   have hG_bnd : ∀ r0 r1 r2 a0 a1 b0 b1, -(maxVecBound * maxVecBound) ≤ G r0 r1 r2 a0 a1 b0 b1 ∧
       G r0 r1 r2 a0 a1 b0 b1 ≤ maxVecBound * maxVecBound := by
     intro r0 r1 r2 a0 a1 b0 b1; dsimp [G]; unfold val35At
-    have hb1 := BTree.get_bounded maxVecBound 8 v _ hv
-    have hb2 := BTree.get_bounded maxVecBound 8 v _ hv
     split <;> split
-    · exact mul_abs_le_sq maxVecBound _ _ hM0 hb1 hb2
-    · simp; exact ⟨by have := Int.mul_nonneg hM0 hM0; omega, Int.mul_nonneg hM0 hM0⟩
-    · simp; exact ⟨by have := Int.mul_nonneg hM0 hM0; omega, Int.mul_nonneg hM0 hM0⟩
-    · simp; exact ⟨by have := Int.mul_nonneg hM0 hM0; omega, Int.mul_nonneg hM0 hM0⟩
+    · exact mul_abs_le_sq maxVecBound _ _ hM0
+        (BTree.get_bounded maxVecBound 8 v _ hv) (BTree.get_bounded maxVecBound 8 v _ hv)
+    · simp only [Int.mul_zero]; have hsqM := Int.mul_nonneg hM0 hM0; exact ⟨by omega, hsqM⟩
+    · simp only [Int.zero_mul]; have hsqM := Int.mul_nonneg hM0 hM0; exact ⟨by omega, hsqM⟩
+    · simp only [Int.zero_mul]; have hsqM := Int.mul_nonneg hM0 hM0; exact ⟨by omega, hsqM⟩
   have hov := overlap22_bound (maxVecBound * maxVecBound) (Int.mul_nonneg hM0 hM0) G hG_bnd
   let GLt : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Int :=
     fun r0 r1 r2 a0 a1 b0 b1 => if a0.val < b0.val then G r0 r1 r2 a0 a1 b0 b1 else 0
@@ -928,7 +929,9 @@ theorem sumInc7_sos35_ge {n : Nat} (σ : Perm n) :
       intro _
       have h0 : ∀ p : P7, sumListInt splits35 (fun sp =>
           if lehmer3 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) = s3Target then
-            dotVecs 8 [] (BTree.get 11 fmap _) (BTree.get 11 fmap _) else 0) = 0 := by
+            let ka := lehmer5 (p.get sp.ra0) (p.get sp.ra1) (p.get sp.ra2) (p.get sp.ra3) (p.get sp.ra4) * 10 + sp.midA
+            let kb := lehmer5 (p.get sp.rb0) (p.get sp.rb1) (p.get sp.rb2) (p.get sp.rb3) (p.get sp.rb4) * 10 + sp.midB
+            dotVecs 8 [] (BTree.get 11 fmap ka) (BTree.get 11 fmap kb) else 0) = 0 := by
         intro p; unfold dotVecs
         rw [sumListInt_congr splits35 (g := fun _ => 0) (fun sp _ => by split <;> rfl), sumListInt_const]; omega
       simp only [h0, List.length_nil, Int.ofNat_zero, Int.zero_mul, Int.neg_zero]
@@ -1008,9 +1011,11 @@ theorem sumInc7_sos35_ge {n : Nat} (σ : Perm n) :
       unfold sos35Single
       apply foldl_eq_sumListInt
       intro acc sp; dsimp only
-      split
-      · rfl
-      · split <;> omega
+      by_cases h0 : (lehmer3 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) == 0) = true
+      · simp [h0]
+      · by_cases h1 : (lehmer3 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) == 1) = true
+        · simp [h0, h1]
+        · simp [h0, h1]
     rw [h35_sum, ← sumListInt_add]; apply sumListInt_congr splits35; intro sp _
     dsimp only
     by_cases h0 : lehmer3 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) = 0
@@ -1321,6 +1326,10 @@ private theorem sos56_one_vec_ge {n : Nat} (σ : Perm n) (s5Target : Nat) (v : B
   rw [sumInc7_mul_left, ← hdisj, ← hsym]
   omega
 
+private def seqN (k : Nat) : Nat → List Nat
+  | 0 => []
+  | m + 1 => k :: seqN (k + 1) m
+
 /-- **Tier `(5, 6)` Total SOS Overlap Bound** (157 vectors across 30 active sigma types):
     `-(157 * maxVecBound^2 * n^6) ≤ 2 * sumInc7 n (sos56Single ∘ std)`. -/
 theorem sumInc7_sos56_ge {n : Nat} (σ : Perm n) :
@@ -1343,8 +1352,12 @@ theorem sumInc7_sos56_ge {n : Nat} (σ : Perm n) :
     | nil =>
       intro _
       have h0 : ∀ p : P7, sumListInt splits56 (fun sp =>
-          if lehmer5 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) (p.get sp.r3) (p.get sp.r4) = sc then
-            dotVecs 6 [] _ _ else 0) = 0 := by
+          let y0 := p.get sp.r0; let y1 := p.get sp.r1; let y2 := p.get sp.r2; let y3 := p.get sp.r3; let y4 := p.get sp.r4
+          if lehmer5 y0 y1 y2 y3 y4 = sc then
+            let yu := p.get sp.u; let yv := p.get sp.v
+            let uVal := lt1 yu y0 + lt1 yu y1 + lt1 yu y2 + lt1 yu y3 + lt1 yu y4
+            let vVal := lt1 yv y0 + lt1 yv y1 + lt1 yv y2 + lt1 yv y3 + lt1 yv y4
+            dotVecs 6 [] (sp.uPos * 6 + uVal) (sp.vPos * 6 + vVal) else 0) = 0 := by
         intro p; unfold dotVecs
         rw [sumListInt_congr splits56 (g := fun _ => 0) (fun sp _ => by split <;> rfl), sumListInt_const]; omega
       simp only [h0, List.length_nil, Int.ofNat_zero, Int.zero_mul, Int.neg_zero]
@@ -1428,9 +1441,37 @@ theorem sumInc7_sos56_ge {n : Nat} (σ : Perm n) :
         BTree.all_get (fun vs => vs.all vecBounded) 7 blk56Table sc blk56Table_bounded
       have h1 := hone_sc sc (BTree.get 7 blk56Table sc) hsc_bnd
       have hsplit : sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 =>
-          sumListInt (sc :: tl) fun c => _) =
-        sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 => sumListInt splits56 fun sp => _) +
-        sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 => sumListInt tl fun c => _) := by
+          sumListInt (sc :: tl) fun c =>
+            sumListInt splits56 fun sp =>
+              let p := standardizeP7 (subRawP7 σ w0 w1 w2 w3 w4 w5 w6)
+              let y0 := p.get sp.r0; let y1 := p.get sp.r1; let y2 := p.get sp.r2; let y3 := p.get sp.r3; let y4 := p.get sp.r4
+              if lehmer5 y0 y1 y2 y3 y4 = c then
+                let yu := p.get sp.u; let yv := p.get sp.v
+                let uVal := lt1 yu y0 + lt1 yu y1 + lt1 yu y2 + lt1 yu y3 + lt1 yu y4
+                let vVal := lt1 yv y0 + lt1 yv y1 + lt1 yv y2 + lt1 yv y3 + lt1 yv y4
+                dotVecs 6 (BTree.get 7 blk56Table c) (sp.uPos * 6 + uVal) (sp.vPos * 6 + vVal)
+              else 0) =
+        sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 =>
+          sumListInt splits56 fun sp =>
+            let p := standardizeP7 (subRawP7 σ w0 w1 w2 w3 w4 w5 w6)
+            let y0 := p.get sp.r0; let y1 := p.get sp.r1; let y2 := p.get sp.r2; let y3 := p.get sp.r3; let y4 := p.get sp.r4
+            if lehmer5 y0 y1 y2 y3 y4 = sc then
+              let yu := p.get sp.u; let yv := p.get sp.v
+              let uVal := lt1 yu y0 + lt1 yu y1 + lt1 yu y2 + lt1 yu y3 + lt1 yu y4
+              let vVal := lt1 yv y0 + lt1 yv y1 + lt1 yv y2 + lt1 yv y3 + lt1 yv y4
+              dotVecs 6 (BTree.get 7 blk56Table sc) (sp.uPos * 6 + uVal) (sp.vPos * 6 + vVal)
+            else 0) +
+        sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 =>
+          sumListInt tl fun c =>
+            sumListInt splits56 fun sp =>
+              let p := standardizeP7 (subRawP7 σ w0 w1 w2 w3 w4 w5 w6)
+              let y0 := p.get sp.r0; let y1 := p.get sp.r1; let y2 := p.get sp.r2; let y3 := p.get sp.r3; let y4 := p.get sp.r4
+              if lehmer5 y0 y1 y2 y3 y4 = c then
+                let yu := p.get sp.u; let yv := p.get sp.v
+                let uVal := lt1 yu y0 + lt1 yu y1 + lt1 yu y2 + lt1 yu y3 + lt1 yu y4
+                let vVal := lt1 yv y0 + lt1 yv y1 + lt1 yv y2 + lt1 yv y3 + lt1 yv y4
+                dotVecs 6 (BTree.get 7 blk56Table c) (sp.uPos * 6 + uVal) (sp.vPos * 6 + vVal)
+              else 0) := by
         rw [← sumInc7_add]; apply sumInc7_congr; intro _ _ _ _ _ _ _ _ _ _ _ _ _; rw [sumListInt_cons]
       rw [hsplit, Int.mul_add]
       have hcast : (((BTree.get 7 blk56Table sc).length + tl.foldl (fun s c => s + (BTree.get 7 blk56Table c).length) 0 : Nat) : Int) =
@@ -1445,9 +1486,6 @@ theorem sumInc7_sos56_ge {n : Nat} (σ : Perm n) :
     intro a b c d e; unfold lehmer5 lt1
     split <;> split <;> split <;> split <;> split <;> split <;> split <;> split <;> split <;> split <;> omega
   have hnodup120 : listNodup (List.range 120) := by
-    let rec seqN (k : Nat) : Nat → List Nat
-      | 0 => []
-      | m + 1 => k :: seqN (k + 1) m
     have hmem_ge : ∀ (k m x : Nat), x ∈ seqN k m → k ≤ x := by
       intro k m; induction m generalizing k with
       | zero => intro x h; cases h
@@ -1503,7 +1541,9 @@ theorem sumInc7_sos56_ge {n : Nat} (σ : Perm n) :
       unfold sos56Single
       apply foldl_eq_sumListInt
       intro acc sp; dsimp only
-      split <;> omega
+      by_cases he : (BTree.get 7 blk56Table (lehmer5 (p.get sp.r0) (p.get sp.r1) (p.get sp.r2) (p.get sp.r3) (p.get sp.r4))).isEmpty = true
+      · simp [he]
+      · simp [he]
     rw [h56_sum]
     apply sumListInt_congr splits56; intro sp _
     let y0 := p.get sp.r0; let y1 := p.get sp.r1; let y2 := p.get sp.r2; let y3 := p.get sp.r3; let y4 := p.get sp.r4

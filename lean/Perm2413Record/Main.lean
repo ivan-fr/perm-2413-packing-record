@@ -161,7 +161,7 @@ theorem count2413_finite_bound (n : Nat) (hn : 7 ≤ n) (σ : Perm n) :
     have h56s := Int.mul_le_mul_of_nonneg_left hs56_tot (by decide : (0 : Int) ≤ 10)
     have hsts := Int.mul_le_mul_of_nonneg_left hst_tot (by unfold scaleD; omega : (0 : Int) ≤ 3 * scaleD)
     simp only [Int.mul_neg, ← Int.mul_assoc] at h14s h35s h56s hsts
-    simp only [Int.add_mul] at hmul_err
+    simp only [Int.add_mul, ← Int.mul_assoc] at hmul_err
     omega
   -- Step 4: Divide by `96000000` and substitute `35 * countInc7 n = choose4 n * choose3 (n - 4)`!
   have hbinom := mul_35_countInc7 n
@@ -303,7 +303,7 @@ theorem packing_density_2413_beats_2018_record :
   have hlt_err : 57600000000000 * n ^ 3 < 446 * choose4 n := by
     have h1 : 192 * (57600000000000 * n ^ 3) < 192 * (446 * choose4 n) := by
       calc 192 * (57600000000000 * n ^ 3)
-          = 192 * 57600000000000 * n ^ 3 := by rw [Nat.mul_assoc]
+          = 192 * 57600000000000 * n ^ 3 := by rw [← Nat.mul_assoc]
         _ < 446 * n ^ 4 := hstrict
         _ ≤ 446 * (192 * choose4 n) := hch
         _ = 192 * (446 * choose4 n) := by rw [Nat.mul_left_comm]
@@ -328,7 +328,7 @@ theorem packing_density_2413_exact_rational_bound (epsNum epsDen : Nat)
     have h := Nat.mul_le_mul_left epsDen hd
     rw [Nat.mul_add] at h
     calc certDen * epsDen * count2413 σ
-        = epsDen * (certDen * count2413 σ) := by rw [Nat.mul_left_comm, Nat.mul_assoc]
+        = epsDen * (certDen * count2413 σ) := by rw [Nat.mul_comm certDen epsDen, Nat.mul_assoc]
       _ ≤ epsDen * (certNum * choose4 n) + epsDen * (C_err_density * n ^ 3) := h
       _ = certNum * epsDen * choose4 n + C_err_density * epsDen * n ^ 3 := by
           rw [Nat.mul_left_comm epsDen certNum, ← Nat.mul_assoc certNum,
@@ -348,7 +348,7 @@ theorem packing_density_2413_exact_rational_bound (epsNum epsDen : Nat)
         _ ≤ 192 * choose4 n := hp4
         _ = 1 * (192 * choose4 n) := by rw [Nat.one_mul]
         _ ≤ (certDen * epsNum) * (192 * choose4 n) := Nat.mul_le_mul_right _ h1le
-        _ = 192 * (certDen * epsNum * choose4 n) := by rw [Nat.mul_left_comm, ← Nat.mul_assoc]
+        _ = 192 * (certDen * epsNum * choose4 n) := by rw [Nat.mul_left_comm]
     exact Nat.le_of_mul_le_mul_left h1 (by decide)
   rw [Nat.add_mul]
   exact Nat.le_trans hmul (Nat.add_le_add_left herr _)

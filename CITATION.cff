@@ -9,6 +9,19 @@ authors:
     orcid: "https://orcid.org/0009-0004-4124-1465"
 license: MIT
 repository-code: "https://github.com/ivan-fr/perm-2413-packing-record"
+version: "1.0.0"
+date-released: "2026-12-10"
+doi: "10.5281/zenodo.25036809"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25036809"
+    description: "Zenodo v1.0.0 archive (PDF + source bundle)"
+  - type: doi
+    value: "10.5281/zenodo.25036808"
+    description: "Zenodo concept DOI (all versions)"
+  - type: url
+    value: "https://hexagonmath.org/2612.01059"
+    description: "HexagonMath preprint (hexagon:2612.01059)"
 keywords:
   - permutation patterns
   - packing density

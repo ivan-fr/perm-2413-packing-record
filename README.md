@@ -1,8 +1,12 @@
 # World-Record Pure-Kernel Lean 4.36.0 Upper Bound on the Packing Density of `2413`
 
 [![CI](https://github.com/ivan-fr/perm-2413-packing-record/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/perm-2413-packing-record/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25036809.svg)](https://doi.org/10.5281/zenodo.25036809)
+[![HexagonMath](https://img.shields.io/badge/HexagonMath-2612.01059-purple.svg)](https://hexagonmath.org/2612.01059)
+[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-blue.svg)](paper/main.pdf)
 
-**Author:** Ivan Besevic (Independent Researcher, ORCID: [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))
+**Author:** Ivan Besevic (Independent Researcher, ORCID: [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))  
+**Zenodo Archive:** [10.5281/zenodo.25036809](https://doi.org/10.5281/zenodo.25036809) (Concept DOI: [10.5281/zenodo.25036808](https://doi.org/10.5281/zenodo.25036808)) | **HexagonMath:** [`hexagon:2612.01059`](https://hexagonmath.org/2612.01059) | [paper/main.pdf](paper/main.pdf)
 
 ## Main Result
 

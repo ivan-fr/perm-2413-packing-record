@@ -89,7 +89,7 @@ theorem hostCertLHS_rot90 (p : P7)
     (h4 : rot90P7 (rot90P7 (rot90P7 (rot90P7 p))) = p)
     (hc : count2413P7 (rot90P7 p) = count2413P7 p) :
     hostCertLHS (rot90P7 p) = hostCertLHS p := by
-  unfold hostCertLHS
+  unfold hostCertLHS scaleD
   dsimp only
   rw [h4, hc]
   omega

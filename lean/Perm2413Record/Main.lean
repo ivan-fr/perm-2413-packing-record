@@ -88,9 +88,9 @@ theorem count2413_finite_bound (n : Nat) (hn : 7 ≤ n) (σ : Perm n) :
                     sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 => statSingle (standardizeP7 (subRawP7 (rotC4 1 σmax) w0 w1 w2 w3 w4 w5 w6))) +
                     sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 => statSingle (standardizeP7 (subRawP7 (rotC4 2 σmax) w0 w1 w2 w3 w4 w5 w6))) +
                     sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 => statSingle (standardizeP7 (subRawP7 (rotC4 3 σmax) w0 w1 w2 w3 w4 w5 w6)))) := by
-    simp only [sumInc7_rotC4, rotC4P7]
     unfold hostCertLHS
-    simp only [sumInc7_add, sumInc7_mul_left]
+    dsimp only
+    simp only [sumInc7_rotC4, rotC4P7, sumInc7_add, sumInc7_mul_left]
     rw [sumInc7_count2413 σmax]
     omega
   -- Step 3: Apply the finite SOS overlap bounds & finite stationarity bounds to ALL 4 rotations!
@@ -200,7 +200,8 @@ theorem count2413_finite_bound (n : Nat) (hn : 7 ≤ n) (σ : Perm n) :
     have hp6 : ((n ^ 6 : Nat) : Int) = (n : Int) ^ 6 := by
       simp only [Nat.pow_succ, Nat.pow_zero, Int.pow_succ, Int.pow_zero, Int.natCast_mul, Int.ofNat_one]
     simp only [Int.natCast_add, Int.natCast_mul, hp6]
-  omega
+  rw [← hnat_lhs, ← hnat_rhs] at hdiv
+  exact Int.ofNat_le.mp hdiv
 
 /-- Helper: for `n ≥ 12`, `n ^ 3 ≤ 48 * choose3 (n - 4)`. -/
 private theorem pow3_le_48_choose3 (n : Nat) (hn : 12 ≤ n) : n ^ 3 ≤ 48 * choose3 (n - 4) := by
@@ -217,11 +218,10 @@ private theorem pow3_le_48_choose3 (n : Nat) (hn : 12 ≤ n) : n ^ 3 ≤ 48 * ch
   have hp3 : n ^ 3 = n * n * n := by simp [Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
   have h8 : (2 * (n - 4)) * (2 * (n - 5)) * (2 * (n - 6)) = 8 * ((n - 4) * (n - 5) * (n - 6)) := by
     calc (2 * (n - 4)) * (2 * (n - 5)) * (2 * (n - 6))
-        = (2 * 2) * ((n - 4) * (n - 5)) * (2 * (n - 6)) := by
-          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n - 4) 2, ← Nat.mul_assoc 2 2, Nat.mul_assoc (2 * 2)]
-      _ = (4 * 2) * ((n - 4) * (n - 5) * (n - 6)) := by
-          rw [Nat.mul_assoc 4, Nat.mul_left_comm ((n - 4) * (n - 5)) 2, ← Nat.mul_assoc 4 2]
-      _ = 8 * ((n - 4) * (n - 5) * (n - 6)) := rfl
+        = (4 * ((n - 4) * (n - 5))) * (2 * (n - 6)) := by
+          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n - 4) 2, ← Nat.mul_assoc 2 2]; rfl
+      _ = 8 * ((n - 4) * (n - 5) * (n - 6)) := by
+          rw [Nat.mul_assoc 4, Nat.mul_left_comm ((n - 4) * (n - 5)) 2, ← Nat.mul_assoc 4 2]; rfl
   rw [hp3]
   omega
 
@@ -239,9 +239,9 @@ private theorem pow4_le_192_choose4 (n : Nat) (hn : 12 ≤ n) : n ^ 4 ≤ 192 * 
     calc n * (2 * (n - 1)) * (2 * (n - 2)) * (2 * (n - 3))
         = (2 * (n * (n - 1))) * (2 * (n - 2)) * (2 * (n - 3)) := by rw [Nat.mul_left_comm n 2]
       _ = (4 * (n * (n - 1) * (n - 2))) * (2 * (n - 3)) := by
-          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n * (n - 1)) 2, ← Nat.mul_assoc 2 2, Nat.mul_assoc 4]
+          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n * (n - 1)) 2, ← Nat.mul_assoc 2 2]; rfl
       _ = 8 * (n * (n - 1) * (n - 2) * (n - 3)) := by
-          rw [Nat.mul_assoc 4, Nat.mul_left_comm (n * (n - 1) * (n - 2)) 2, ← Nat.mul_assoc 4 2]
+          rw [Nat.mul_assoc 4, Nat.mul_left_comm (n * (n - 1) * (n - 2)) 2, ← Nat.mul_assoc 4 2]; rfl
   rw [hp4]
   omega
 

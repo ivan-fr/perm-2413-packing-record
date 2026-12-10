@@ -101,8 +101,6 @@ theorem sumInc7_congr {n : Nat} {F G : Fin n → Fin n → Fin n → Fin n → F
 theorem sumInc7_const (n : Nat) (c : Int) :
     sumInc7 n (fun _ _ _ _ _ _ _ => c) = (countInc7 n : Int) * c := by
   unfold sumInc7 countInc7
-  rw [← sumInt_ofNat]
-  have step : ∀ a : Nat, ((sumNat n (fun i => _)) : Int) = _ := fun _ => rfl
   -- Direct rewrite via `sumInt_mul_right` and `sumInt_ofNat`
   have h1 : (sumInt n fun i0 => sumInt n fun i1 => sumInt n fun i2 => sumInt n fun i3 =>
       sumInt n fun i4 => sumInt n fun i5 => sumInt n fun i6 =>
@@ -147,13 +145,41 @@ theorem rankInP7_lt_of_lt (p : P7) (a b : Fin 7) (hlt : p.get a.val < p.get b.va
   have h0 := hmon p.v0; have h1 := hmon p.v1; have h2 := hmon p.v2
   have h3 := hmon p.v3; have h4 := hmon p.v4; have h5 := hmon p.v5; have h6 := hmon p.v6
   match a with
-  | ⟨0, _⟩ => simp only [P7.get] at hlt ⊢; have : (if p.v0 < p.v0 then 1 else 0) < (if p.v0 < p.get b.val then 1 else 0) := by split <;> split <;> omega; omega
-  | ⟨1, _⟩ => simp only [P7.get] at hlt ⊢; have : (if p.v1 < p.v1 then 1 else 0) < (if p.v1 < p.get b.val then 1 else 0) := by split <;> split <;> omega; omega
-  | ⟨2, _⟩ => simp only [P7.get] at hlt ⊢; have : (if p.v2 < p.v2 then 1 else 0) < (if p.v2 < p.get b.val then 1 else 0) := by split <;> split <;> omega; omega
-  | ⟨3, _⟩ => simp only [P7.get] at hlt ⊢; have : (if p.v3 < p.v3 then 1 else 0) < (if p.v3 < p.get b.val then 1 else 0) := by split <;> split <;> omega; omega
-  | ⟨4, _⟩ => simp only [P7.get] at hlt ⊢; have : (if p.v4 < p.v4 then 1 else 0) < (if p.v4 < p.get b.val then 1 else 0) := by split <;> split <;> omega; omega
-  | ⟨5, _⟩ => simp only [P7.get] at hlt ⊢; have : (if p.v5 < p.v5 then 1 else 0) < (if p.v5 < p.get b.val then 1 else 0) := by split <;> split <;> omega; omega
-  | ⟨6, _⟩ => simp only [P7.get] at hlt ⊢; have : (if p.v6 < p.v6 then 1 else 0) < (if p.v6 < p.get b.val then 1 else 0) := by split <;> split <;> omega; omega
+  | ⟨0, h⟩ =>
+    have hs : (if p.v0 < p.get (⟨0, h⟩ : Fin 7).val then 1 else 0) < (if p.v0 < p.get b.val then 1 else 0) := by
+      have ha : p.get (⟨0, h⟩ : Fin 7).val = p.v0 := rfl
+      rw [ha] at hlt ⊢; split <;> split <;> omega
+    omega
+  | ⟨1, h⟩ =>
+    have hs : (if p.v1 < p.get (⟨1, h⟩ : Fin 7).val then 1 else 0) < (if p.v1 < p.get b.val then 1 else 0) := by
+      have ha : p.get (⟨1, h⟩ : Fin 7).val = p.v1 := rfl
+      rw [ha] at hlt ⊢; split <;> split <;> omega
+    omega
+  | ⟨2, h⟩ =>
+    have hs : (if p.v2 < p.get (⟨2, h⟩ : Fin 7).val then 1 else 0) < (if p.v2 < p.get b.val then 1 else 0) := by
+      have ha : p.get (⟨2, h⟩ : Fin 7).val = p.v2 := rfl
+      rw [ha] at hlt ⊢; split <;> split <;> omega
+    omega
+  | ⟨3, h⟩ =>
+    have hs : (if p.v3 < p.get (⟨3, h⟩ : Fin 7).val then 1 else 0) < (if p.v3 < p.get b.val then 1 else 0) := by
+      have ha : p.get (⟨3, h⟩ : Fin 7).val = p.v3 := rfl
+      rw [ha] at hlt ⊢; split <;> split <;> omega
+    omega
+  | ⟨4, h⟩ =>
+    have hs : (if p.v4 < p.get (⟨4, h⟩ : Fin 7).val then 1 else 0) < (if p.v4 < p.get b.val then 1 else 0) := by
+      have ha : p.get (⟨4, h⟩ : Fin 7).val = p.v4 := rfl
+      rw [ha] at hlt ⊢; split <;> split <;> omega
+    omega
+  | ⟨5, h⟩ =>
+    have hs : (if p.v5 < p.get (⟨5, h⟩ : Fin 7).val then 1 else 0) < (if p.v5 < p.get b.val then 1 else 0) := by
+      have ha : p.get (⟨5, h⟩ : Fin 7).val = p.v5 := rfl
+      rw [ha] at hlt ⊢; split <;> split <;> omega
+    omega
+  | ⟨6, h⟩ =>
+    have hs : (if p.v6 < p.get (⟨6, h⟩ : Fin 7).val then 1 else 0) < (if p.v6 < p.get b.val then 1 else 0) := by
+      have ha : p.get (⟨6, h⟩ : Fin 7).val = p.v6 := rfl
+      rw [ha] at hlt ⊢; split <;> split <;> omega
+    omega
 
 theorem rankInP7_lt_iff (p : P7) (hdist : ∀ i j : Fin 7, i ≠ j → p.get i.val ≠ p.get j.val)
     (a b : Fin 7) :
@@ -330,16 +356,20 @@ theorem sumListInt_single_nodup {α : Type} [DecidableEq α] :
     by_cases hba : b = a
     · subst hba
       have h0 : sumListInt tl (fun x => if x = b then c else 0) = 0 := by
+        clear hm
         induction tl with
         | nil => rfl
         | cons u us ih =>
           rw [sumListInt_cons]
           have hne : u ≠ b := fun h => hnb (h ▸ List.Mem.head _)
           have hnb' : b ∉ us := fun h => hnb (List.Mem.tail _ h)
-          rw [if_neg hne, ih hnb' hnd.2]
+          have hif : (if u = b then c else 0) = 0 := by split <;> first | contradiction | rfl
+          rw [hif, ih hnb' hnd.2]
           omega
-      rw [if_pos rfl, h0]; omega
-    · rw [if_neg hba]
+      have hif : (if b = b then c else 0) = c := by split <;> first | rfl | contradiction
+      rw [hif, h0]; omega
+    · have hif : (if b = a then c else 0) = 0 := by split <;> first | contradiction | rfl
+      rw [hif]
       cases hm with
       | head => exact absurd rfl hba
       | tail _ htl =>
@@ -385,7 +415,7 @@ private theorem listNodup_of_map_eq_seqFrom {α : Type} (f : α → Nat) :
     injection h with hfa htl
     constructor
     · intro hmem
-      have hfmem : f a ∈ tl.map f := List.mem_map_of_mem f hmem
+      have hfmem : f a ∈ tl.map f := List.mem_map.mpr ⟨a, hmem, rfl⟩
       rw [htl] at hfmem
       have := mem_seqFrom_ge (k + 1) tl.length (f a) hfmem
       omega
@@ -408,7 +438,9 @@ theorem allPerms7P7_nodup : listNodup allPerms7P7 := by
 
 theorem permToP7_mem_allPerms7P7 (H : Perm 7) : permToP7 H ∈ allPerms7P7 := by
   unfold allPerms7P7
-  exact List.mem_map_of_mem listToP7 (perm7_mem_allPerms7Lists H)
+  exact List.mem_map.mpr ⟨_, perm7_mem_allPerms7Lists H, rfl⟩
+
+theorem allPerms7P7_std : allPerms7P7.all (fun q => standardizeP7 q == q) = true := by decide +kernel
 
 /-- Every `π ∈ allPerms7P7` is a valid permutation of `0..6` (all 7 entries distinct and `< 7`). -/
 def isPerm7P7 (π : P7) : Bool :=
@@ -571,9 +603,18 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
     rw [sumInt_swap]; apply sumInt_congr; intro x4
     rw [sumInt_swap]; apply sumInt_congr; intro x5
     rw [sumInt_swap]
-  -- Apply `pull_list`, `push_if`, and 7× `swap1_7`
+  -- Apply `pull_list`, `push_if`, and 7 explicit `swap1_7` rewrites (no `simp` loop!)
   simp only [pull_list, push_if]
-  simp only [swap1_7]
+  rw [sumInt_congr fun w0 => sumInt_congr fun w1 => sumInt_congr fun w2 =>
+      sumInt_congr fun w3 => sumInt_congr fun w4 => sumInt_congr fun w5 => swap1_7 _]
+  rw [sumInt_congr fun w0 => sumInt_congr fun w1 => sumInt_congr fun w2 =>
+      sumInt_congr fun w3 => sumInt_congr fun w4 => swap1_7 _]
+  rw [sumInt_congr fun w0 => sumInt_congr fun w1 => sumInt_congr fun w2 =>
+      sumInt_congr fun w3 => swap1_7 _]
+  rw [sumInt_congr fun w0 => sumInt_congr fun w1 => sumInt_congr fun w2 => swap1_7 _]
+  rw [sumInt_congr fun w0 => sumInt_congr fun w1 => swap1_7 _]
+  rw [sumInt_congr fun w0 => swap1_7 _]
+  rw [swap1_7]
   -- Now compare integrand for each fixed `(x0..x6)`!
   unfold sumDistinct7
   apply sumInt_congr; intro x0; apply sumInt_congr; intro x1; apply sumInt_congr; intro x2
@@ -675,9 +716,7 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
         · simp [h, hiff.mpr h]
         · simp [h, fun hc => h (hiff.mp hc)]
       have hrank_π : ∀ k : Fin 7, rankInP7 π (π.get k.val) = π.get k.val := by
-        -- Every valid `π ∈ allPerms7P7` has `standardizeP7 π = π`!
-        have hstd_all : allPerms7P7.all (fun q => standardizeP7 q == q) = true := by decide +kernel
-        have hstd : standardizeP7 π = π := eq_of_beq ((List.all_eq_true.mp hstd_all) π hπmem)
+        have hstd : standardizeP7 π = π := eq_of_beq ((List.all_eq_true.mp allPerms7P7_std) π hπmem)
         intro k
         have := congrArg (fun q => q.get k.val) hstd
         match k with
@@ -685,30 +724,39 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
       have hπ_eq_k : ∀ k : Fin 7, π.get k.val = (rPerm.val k).val := by
         intro k
         rw [← hrank_π k]
-        dsimp [rPerm, subPerm7, rankInP7]
-        rw [hpx_get k]
-        simp only [subRawP7, idPerm, id]
-        have := hlt_eq k 0; have := hlt_eq k 1; have := hlt_eq k 2; have := hlt_eq k 3
-        have := hlt_eq k 4; have := hlt_eq k 5; have := hlt_eq k 6
-        simp only [P7.get, xs, pick7] at *
-        omega
+        have h0 := (hlt_eq k 0).symm; have h1 := (hlt_eq k 1).symm; have h2 := (hlt_eq k 2).symm
+        have h3 := (hlt_eq k 3).symm; have h4 := (hlt_eq k 4).symm; have h5 := (hlt_eq k 5).symm
+        have h6 := (hlt_eq k 6).symm
+        change lt1 (π.get k.val) (π.get 0) + lt1 (π.get k.val) (π.get 1) +
+               lt1 (π.get k.val) (π.get 2) + lt1 (π.get k.val) (π.get 3) +
+               lt1 (π.get k.val) (π.get 4) + lt1 (π.get k.val) (π.get 5) +
+               lt1 (π.get k.val) (π.get 6) =
+               lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 0).val +
+               lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 1).val +
+               lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 2).val +
+               lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 3).val +
+               lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 4).val +
+               lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 5).val +
+               lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 6).val
+        rw [hpx_get k, h0, h1, h2, h3, h4, h5, h6]
       have hπeq : π = π0 := by
         cases π
         dsimp [π0, permToP7]
-        have := hπ_eq_k 0; have := hπ_eq_k 1; have := hπ_eq_k 2; have := hπ_eq_k 3
-        have := hπ_eq_k 4; have := hπ_eq_k 5; have := hπ_eq_k 6
-        simp only [P7.get] at *
-        congr
+        have h0 := hπ_eq_k 0; have h1 := hπ_eq_k 1; have h2 := hπ_eq_k 2; have h3 := hπ_eq_k 3
+        have h4 := hπ_eq_k 4; have h5 := hπ_eq_k 5; have h6 := hπ_eq_k 6
+        dsimp [P7.get] at h0 h1 h2 h3 h4 h5 h6
+        rw [h0, h1, h2, h3, h4, h5, h6]
       subst hπeq
       -- Now recover `w_j = u_j` from `xs k = pick7 w0..w6 (rPerm k)` at `k = sPerm j`!
       have hwu : ∀ j : Fin 7, pick7 w0 w1 w2 w3 w4 w5 w6 j.val = xs (sPerm.val j).val := by
         intro j
-        have hk : xs (sPerm.val j).val = pick7 w0 w1 w2 w3 w4 w5 w6 (rPerm.val (sPerm.val j)).val := by
-          match sPerm.val j with
+        have hk : ∀ k : Fin 7, xs k.val = pick7 w0 w1 w2 w3 w4 w5 w6 (rPerm.val k).val := by
+          intro k; match k with
           | ⟨0, _⟩ => exact e0 | ⟨1, _⟩ => exact e1 | ⟨2, _⟩ => exact e2 | ⟨3, _⟩ => exact e3
           | ⟨4, _⟩ => exact e4 | ⟨5, _⟩ => exact e5 | ⟨6, _⟩ => exact e6
-        rw [rPerm.val_invPerm j] at hk
-        exact hk.symm
+        have h1 := hk (sPerm.val j)
+        rw [rPerm.val_invPerm j] at h1
+        exact h1.symm
       exact ⟨hwu 0, hwu 1, hwu 2, hwu 3, hwu 4, hwu 5, hwu 6, rfl⟩
     -- Collapse all 7 `w`-sums and the `π`-sum to the unique hit `(u0..u6, π0)`!
     have hcollapse :
@@ -739,11 +787,16 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
         apply sumListInt_congr allPerms7P7; intro π hπmem
         by_cases hπ : π = π0
         · subst hπ
-          have hm0 := (hmatch_k 0).symm; have hm1 := (hmatch_k 1).symm
-          have hm2 := (hmatch_k 2).symm; have hm3 := (hmatch_k 3).symm
-          have hm4 := (hmatch_k 4).symm; have hm5 := (hmatch_k 5).symm
-          have hm6 := (hmatch_k 6).symm
-          simp [π0, permToP7, xs, pick7, hm0, hm1, hm2, hm3, hm4, hm5, hm6]
+          have hall : x0 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v0 ∧
+              x1 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v1 ∧
+              x2 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v2 ∧
+              x3 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v3 ∧
+              x4 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v4 ∧
+              x5 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v5 ∧
+              x6 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v6 :=
+            ⟨(hmatch_k 0).symm, (hmatch_k 1).symm, (hmatch_k 2).symm, (hmatch_k 3).symm,
+             (hmatch_k 4).symm, (hmatch_k 5).symm, (hmatch_k 6).symm⟩
+          simp only [hall, ite_true]
         · rw [if_neg hπ, if_neg]
           intro hc
           have := huniq u0 u1 u2 u3 u4 u5 u6 π hu_inc.1 hu_inc.2.1 hu_inc.2.2.1 hu_inc.2.2.2.1

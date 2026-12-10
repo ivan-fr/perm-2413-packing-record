@@ -361,7 +361,16 @@ theorem blk56TotalRank_eq : blk56TotalRank = 157 := by decide +kernel
 
 /-- 70 unordered `(1, 4)` splits `(ra0..ra3, rootPosA, rb0..rb3, rootPosB)` of `0..6`. -/
 structure Split14 where
-  ra0 ra1 ra2 ra3 rpa rb0 rb1 rb2 rb3 rpb : Nat
+  ra0 : Nat
+  ra1 : Nat
+  ra2 : Nat
+  ra3 : Nat
+  rpa : Nat
+  rb0 : Nat
+  rb1 : Nat
+  rb2 : Nat
+  rb3 : Nat
+  rpb : Nat
 def splits14 : List Split14 := [
   ⟨0,1,2,3,0,0,4,5,6,0⟩,
   ⟨0,1,2,4,0,0,3,5,6,0⟩,
@@ -437,7 +446,21 @@ def splits14 : List Split14 := [
 
 /-- 105 unordered `(3, 5)` splits of `0..6`. -/
 structure Split35 where
-  r0 r1 r2 ra0 ra1 ra2 ra3 ra4 midA rb0 rb1 rb2 rb3 rb4 midB : Nat
+  r0 : Nat
+  r1 : Nat
+  r2 : Nat
+  ra0 : Nat
+  ra1 : Nat
+  ra2 : Nat
+  ra3 : Nat
+  ra4 : Nat
+  midA : Nat
+  rb0 : Nat
+  rb1 : Nat
+  rb2 : Nat
+  rb3 : Nat
+  rb4 : Nat
+  midB : Nat
 def splits35 : List Split35 := [
   ⟨0,1,2,0,1,2,3,4,0,0,1,2,5,6,0⟩,
   ⟨0,1,2,0,1,2,3,5,0,0,1,2,4,6,0⟩,
@@ -548,7 +571,15 @@ def splits35 : List Split35 := [
 
 /-- 21 unordered `(5, 6)` splits of `0..6`. -/
 structure Split56 where
-  r0 r1 r2 r3 r4 u uPos v vPos : Nat
+  r0 : Nat
+  r1 : Nat
+  r2 : Nat
+  r3 : Nat
+  r4 : Nat
+  u : Nat
+  uPos : Nat
+  v : Nat
+  vPos : Nat
 def splits56 : List Split56 := [
   ⟨0,1,2,3,4,5,5,6,5⟩,
   ⟨0,1,2,3,5,4,4,6,5⟩,
@@ -575,7 +606,15 @@ def splits56 : List Split56 := [
 
 /-- 140 vertex-stationarity splits `(va0..va3, vb0..vb3, vRank)` of `0..6`. -/
 structure StatSplit where
-  va0 va1 va2 va3 vb0 vb1 vb2 vb3 vRank : Nat
+  va0 : Nat
+  va1 : Nat
+  va2 : Nat
+  va3 : Nat
+  vb0 : Nat
+  vb1 : Nat
+  vb2 : Nat
+  vb3 : Nat
+  vRank : Nat
 def statSplits : List StatSplit := [
   ⟨0,1,2,3,0,4,5,6,0⟩,
   ⟨0,1,2,4,0,3,5,6,0⟩,

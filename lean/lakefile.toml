@@ -1,0 +1,6 @@
+name = "Perm2413Record"
+version = "0.1.0"
+defaultTargets = ["Perm2413Record"]
+
+[[lean_lib]]
+name = "Perm2413Record"

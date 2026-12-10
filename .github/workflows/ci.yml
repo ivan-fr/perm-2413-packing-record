@@ -1,0 +1,200 @@
+name: Pure-Kernel Lean 4.36.0 & Exact Rational Verification CI (p(2413) <= 13097/125000)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  hygiene-and-verifier:
+    name: Zero-Float Verifier, Checksums & Hygiene Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Forbidden-Keyword Audit
+        run: |
+          if grep -rnE '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^axiom\s' lean/; then
+            echo "ERROR: Forbidden Lean keyword detected!"
+            exit 1
+          fi
+          if grep -rn '/Users/' lean/ verifier/ paper/main.tex README.md CITATION.cff; then
+            echo "ERROR: Hardcoded local path detected!"
+            exit 1
+          fi
+          echo "[PASS] Hygiene audit clean."
+      - name: Run Independent Zero-Float Python Verifier
+        run: python3 verifier/verify_cert.py
+
+  paper-pdf:
+    name: LaTeX Paper Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX Live minimal
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-latex-base texlive-latex-recommended texlive-fonts-recommended
+      - name: Compile paper/main.tex
+        working-directory: paper
+        run: |
+          pdflatex -interaction=nonstopmode main.tex
+          pdflatex -interaction=nonstopmode main.tex
+          if grep -iE 'undefined|multiply defined' main.log; then
+            echo "ERROR: Undefined LaTeX references!"
+            exit 1
+          fi
+          test -s main.pdf
+          echo "[PASS] paper/main.pdf compiled cleanly."
+
+  lean4-core:
+    name: Lean 4.36.0 Core Theory & Tables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Core Modules & OrbitCover
+        working-directory: lean
+        run: |
+          lake build \
+            Perm2413Record.Defs \
+            Perm2413Record.Cert.BTree \
+            Perm2413Record.Cert.Tables \
+            Perm2413Record.Cert.OrbitCover \
+            Perm2413Record.DoubleCount \
+            Perm2413Record.RotationAndBinom \
+            Perm2413Record.Stationarity \
+            Perm2413Record.FlagAlgebra
+      - name: Upload Core Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+          include-hidden-files: true
+          retention-days: 1
+
+  lean4-shards:
+    name: Lean 4.36.0 Host Shard (${{ matrix.shard }})
+    needs: lean4-core
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - "01"
+          - "02"
+          - "03"
+          - "04"
+          - "05"
+          - "06"
+          - "07"
+          - "08"
+          - "09"
+          - "10"
+          - "11"
+          - "12"
+          - "13"
+          - "14"
+          - "15"
+          - "16"
+          - "17"
+          - "18"
+          - "19"
+          - "20"
+          - "21"
+          - "22"
+          - "23"
+          - "24"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Download Core Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: lean-build-core
+          path: lean/.lake/build
+      - name: Build HostShard${{ matrix.shard }}
+        working-directory: lean
+        run: |
+          python3 -c '
+          import os, json
+          base = ".lake/build"
+          before = set()
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  before.add(os.path.relpath(os.path.join(r, f), base))
+          open("/tmp/before.json", "w").write(json.dumps(sorted(before)))
+          '
+          lake build Perm2413Record.Cert.HostShard${{ matrix.shard }}
+          python3 -c '
+          import os, json, shutil
+          base = ".lake/build"
+          out = "/tmp/shard-build"
+          os.makedirs(out, exist_ok=True)
+          before = set(json.load(open("/tmp/before.json")))
+          for r, _, fs in os.walk(base):
+              for f in fs:
+                  rel = os.path.relpath(os.path.join(r, f), base)
+                  if rel not in before:
+                      dst = os.path.join(out, rel)
+                      os.makedirs(os.path.dirname(dst), exist_ok=True)
+                      shutil.copy2(os.path.join(r, f), dst)
+          '
+      - name: Upload Shard Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-build-shard-${{ matrix.shard }}
+          path: /tmp/shard-build
+          include-hidden-files: true
+          retention-days: 1
+
+  lean4-final:
+    name: Lean 4.36.0 Final Assembly & Strict Axiom Audit
+    needs: [lean4-core, lean4-shards]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Download All Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lean-build-*
+          path: lean/.lake/build
+          merge-multiple: true
+      - name: Build Full Library & Strict Axiom Audit
+        working-directory: lean
+        run: |
+          lake build Perm2413Record
+          OUT=$(lake env lean CheckAxioms.lean 2>&1)
+          echo "$OUT"
+          AXIOM_OUT="$OUT" python3 - <<'PY'
+          import os, re, sys
+          out = os.environ["AXIOM_OUT"]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          lines = [l.strip() for l in out.splitlines() if "depends on axioms:" in l]
+          if len(lines) < 7:
+              print(f"ERROR: Expected 7 axiom lines, got {len(lines)}")
+              sys.exit(1)
+          for line in lines:
+              m = re.search(r"\[(.*)\]", line)
+              if not m:
+                  # Theorem depends on zero axioms!
+                  continue
+              axs = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              bad = axs - allowed
+              if bad:
+                  print(f"ERROR: Disallowed axioms {bad} in: {line}")
+                  sys.exit(1)
+          if "sorryAx" in out or "Lean.ofReduceBool" in out or "Lean.trustCompiler" in out:
+              print("ERROR: Unverified or sorry axiom detected!")
+              sys.exit(1)
+          print(f"[PASS] All {len(lines)} theorems verified strictly within standard core axioms {sorted(allowed)}!")
+          PY

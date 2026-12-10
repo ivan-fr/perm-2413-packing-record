@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this formalization or certificate, please cite it as below."
+title: "A Pure-Kernel Lean 4.36.0 Proof of p(2413) <= 13097/125000 = 0.104776 via Finite Vertex-Stationarity and Order-7 Permutation Flag Algebras"
+type: software
+authors:
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+license: MIT
+repository-code: "https://github.com/ivan-fr/perm-2413-packing-record"
+keywords:
+  - permutation patterns
+  - packing density
+  - 2413
+  - flag algebras
+  - vertex stationarity
+  - Lean 4
+  - formal verification

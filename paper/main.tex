@@ -1,0 +1,271 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  pdftitle={A Pure-Kernel Lean 4.36.0 Proof of p(2413) <= 13097/125000 = 0.104776 via Finite Vertex-Stationarity and Order-7 Permutation Flag Algebras},
+  pdfauthor={Ivan Besevic (Independent Researcher)}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\countpat}{\operatorname{count}_{2413}}
+\newcommand{\degpat}{\operatorname{deg}_{2413}}
+
+\title{A Pure-Kernel Lean 4.36.0 Proof of $p(2413) \le \frac{13097}{125000} = 0.104776$\\
+via Finite Vertex-Stationarity and Order-7 Permutation Flag Algebras}
+
+\author{Ivan Besevic\\
+  \small Independent Researcher\\
+  \small ORCID: \texttt{0009-0004-4124-1465}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove an unconditional, finite-combinatorics upper bound on the packing density of the simple $4$-point permutation pattern $2413$:
+\[
+  p(2413) \;\le\; \frac{13097}{125000} \;=\; 0.104776,
+\]
+strictly improving the standing $2018$ record $p(2413) \le 0.10478046$ of Slia\v{c}an and Stromquist (\textit{DMTCS} 2018, \texttt{arXiv:1704.02959}) by $4.46 \times 10^{-6}$.
+The entire proof is formalized end-to-end in pure Lean 4.36.0 core with zero Mathlib dependencies, zero unverified compilation primitives, zero custom axioms, zero permuton limits, and zero Regularity Lemma.
+To surpass the pure Order-$7$ flag-algebra barrier ($0.10478046$) unconditionally in finite combinatorics, we formalize an elementary finite delete-and-duplicate vertex-stationarity lemma showing that every maximizing permutation $\sigma \in S_n$ satisfies $|n \cdot \degpat(\sigma, v) - 4 \cdot \countpat(\sigma)| \le 6 n^3$ pointwise for every point $v$, and consequently satisfies all $15$ linearly independent $C_4$-averaged Order-$7$ Razborov differential stationarity equalities up to an explicit $O(n^6)$ integer error.
+Combining these equalities with $33$ active Order-$7$ flag-algebra sum-of-squares blocks of total rank $204$ (scale $D = 500{,}000$) yields an exact integer identity verified across all $1{,}272$ $C_4$-orbits of $S_7$ (covering all $5{,}040$ host permutations) with strictly positive minimum integer slack $+35{,}484{,}404$.
+\end{abstract}
+
+\section{Introduction}
+
+For a permutation pattern $\pi \in S_k$ and a host permutation $\sigma \in S_n$, let $\operatorname{count}_\pi(\sigma)$ denote the number of $k$-element subsets $S \subseteq \{0, \dots, n-1\}$ whose induced subpermutation $\sigma|_S$ is order-isomorphic to $\pi$.
+The \emph{packing density} of $\pi$, introduced by Wilf and studied systematically since Price~\cite{Price1997} and Albert et al.~\cite{Albert2002}, is defined by
+\[
+  p(\pi) \;:=\; \lim_{n \to \infty} \max_{\sigma \in S_n} \frac{\operatorname{count}_\pi(\sigma)}{\binom{n}{k}}.
+\]
+Among all $4$-point patterns, the seven $D_4$-symmetry classes split into four solved cases ($1234$, $1243$, $1432$, $2143$) and three famously open cases: $1324$, $1342$, and the unique simple $4$-point pattern $2413$.
+Because $2413$ is simple and $C_4$-symmetric, its iterated uniform self-inflation achieves density $24 / (4^4 - 4) = 2/21 \approx 0.095238$.
+Presutti and Stromquist~\cite{PresuttiStromquist2010} constructed a refined $C_4$-symmetric permuton showing $p(2413) \ge 0.1047242275767\dots$ and conjectured that this value is tight.
+On the upper-bound side, flag algebras~\cite{Razborov2007} at Order~$7$ were applied by Vargas~\cite{Vargas2014} and sharpened by Slia\v{c}an and Stromquist~\cite{SliacanStromquist2018} to $p(2413) \le 0.10478046$, which has stood as the best published upper bound since 2018.
+
+In this paper we improve this bound to $p(2413) \le 13097/125000 = 0.104776$, and we provide a complete, self-contained, machine-checked finite-combinatorics proof in pure Lean 4.36.0 core.
+
+\begin{theorem}[Main Finite and Asymptotic Bounds]
+\label{thm:main}
+Let $\countpat(\sigma)$ denote the number of $2413$ copies in $\sigma \in S_n$.
+\begin{enumerate}
+  \item \textup{(Finite Order-$7$ Bound)} For every $n \ge 7$ and every $\sigma \in S_n$,
+  \[
+    125{,}000 \cdot \countpat(\sigma) \cdot \binom{n-4}{3}
+    \;\le\; 13{,}097 \cdot \binom{n}{4} \cdot \binom{n-4}{3} + 1{,}500{,}000{,}000 \cdot n^6.
+  \]
+  \item \textup{(Quantitative Density Bound)} For every $n \ge 12$ and every $\sigma \in S_n$,
+  \[
+    125{,}000 \cdot \countpat(\sigma) \;\le\; 13{,}097 \cdot \binom{n}{4} + 72{,}000{,}000{,}000 \cdot n^3.
+  \]
+  \item \textup{(Strict Improvement Over 2018 Record)} For every $n \ge 3 \times 10^{13}$ and every $\sigma \in S_n$,
+  \[
+    10^8 \cdot \countpat(\sigma) \;<\; 10{,}478{,}046 \cdot \binom{n}{4}.
+  \]
+  \item \textup{(Asymptotic Upper Bound)} Consequently,
+  \[
+    p(2413) \;\le\; \frac{13097}{125000} \;=\; 0.104776.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Finite Delete-and-Duplicate Vertex-Stationarity}
+
+A central obstacle in certifying sharp flag-algebra bounds in finite combinatorics is that Razborov's differential/vertex-stationarity method~\cite{Razborov2010} is usually stated in the language of limit objects (graphons or permutons).
+Here we show that every Order-$7$ $1$-rooted vertex-stationarity equality holds directly in finite combinatorics on every maximizing permutation $\sigma \in S_n$ with an explicit $O(n^6)$ integer error.
+
+For $\sigma \in S_n$ and $v \in \{0,\dots,n-1\}$, define the $2413$-degree
+\[
+  \degpat(\sigma, v) \;:=\; \#\bigl\{S \subseteq \{0,\dots,n-1\} : |S| = 4,\; v \in S,\; \sigma|_S \cong 2413\bigr\}.
+\]
+Clearly $\sum_{v=0}^{n-1} \degpat(\sigma, v) = 4\,\countpat(\sigma)$.
+
+\begin{lemma}[Finite Delete-and-Duplicate Lemma]
+\label{lem:deldup}
+For any $n \ge 1$, any $\sigma \in S_n$, and any distinct $u, v \in \{0,\dots,n-1\}$, let $\tau = \operatorname{delDup}(\sigma, u, v) \in S_n$ be the permutation obtained by deleting point $v$ and replacing point $u$ by two adjacent copies forming a $12$-interval. Then
+\[
+  \countpat(\sigma) + \degpat(\sigma, u) \;\le\; \countpat(\tau) + \degpat(\sigma, v) + 6 n^2.
+\]
+In particular, if $\sigma \in S_n$ maximizes $\countpat$, then for all $u, v \in \{0,\dots,n-1\}$,
+\[
+  \degpat(\sigma, u) \;\le\; \degpat(\sigma, v) + 6 n^2,
+  \qquad\text{and}\qquad
+  \bigl|\, n \cdot \degpat(\sigma, v) - 4 \cdot \countpat(\sigma) \,\bigr| \;\le\; 6 n^3.
+\]
+\end{lemma}
+
+\begin{proof}
+Partition the $2413$-copies of $\tau$ into two disjoint sets: those avoiding the duplicate slot $d$ (which receive an injective image of all $2413$-copies of $\sigma$ avoiding $v$, numbering at least $\countpat(\sigma) - \degpat(\sigma, v)$), and those containing $d$ (which receive an injective image of all $2413$-copies of $\sigma$ containing $u$ and avoiding $v$).
+Since at most $\binom{4}{2} n^2 = 6 n^2$ strictly increasing $4$-tuples contain both $u$ and $v$, the second family has size at least $\degpat(\sigma, u) - 6 n^2$.
+If $\sigma$ maximizes $\countpat$, then $\countpat(\tau) \le \countpat(\sigma)$, giving $\degpat(\sigma, u) - \degpat(\sigma, v) \le 6 n^2$.
+Summing $\degpat(\sigma, v) - \degpat(\sigma, u)$ over all $u \in \{0,\dots,n-1\}$ yields $|n \cdot \degpat(\sigma, v) - 4 \cdot \countpat(\sigma)| \le 6 n^3$.
+\end{proof}
+
+Now let $W : S_4 \times \{0,1,2,3\} \to \mathbb{Z}$ be any integer weight table satisfying the exact zero-sum condition
+\begin{equation}
+\label{eq:zerosum}
+  \sum_{r=0}^{3} W(\tau, r) \;=\; 0 \qquad \forall\, \tau \in S_4
+\end{equation}
+and bounded by $|W(\tau, r)| \le M_W$.
+For each $7$-permutation $H \in S_7$, define
+\[
+  \operatorname{statSingle}(H) \;:=\; \sum_{v=0}^{6} \sum_{\substack{A \subset [7]\setminus\{v\} \\ |A|=3}}
+  \mathbf{1}\bigl[H|_{\{v\}\cup A} \cong 2413\bigr] \cdot W\bigl(H|_{\{v\}\cup B},\; \operatorname{rank}_B(v)\bigr),
+\]
+where $B = [7] \setminus (\{v\} \cup A)$ and $\operatorname{rank}_B(v) \in \{0,1,2,3\}$ is the $x$-position of $v$ inside $\{v\} \cup B$.
+
+\begin{proposition}[Order-$7$ Finite Vertex-Stationarity Bound]
+\label{prop:stat}
+Let $n \ge 1$ and let $\sigma \in S_n$ maximize $\countpat$. Then
+\[
+  \sum_{\substack{S \subset [n] \\ |S|=7}} \operatorname{statSingle}(\sigma|_S) \;\ge\; -15 M_W n^6.
+\]
+\end{proposition}
+
+\begin{proof}
+For each $v \in [n]$, let $h_W(v) := \sum_{B \subset [n]\setminus\{v\},\,|B|=3} W(\sigma|_{\{v\}\cup B}, \operatorname{rank}_B(v))$.
+By double-counting over $4$-subsets $U \subset [n]$, $\sum_{v=0}^{n-1} h_W(v) = \sum_{|U|=4} \sum_{r=0}^{3} W(\sigma|_U, r) = 0$ identically by~\eqref{eq:zerosum}, and $|h_W(v)| \le M_W n^3$.
+Hence
+\[
+  n \sum_{v=0}^{n-1} \degpat(\sigma, v) h_W(v)
+  \;=\; \sum_{v=0}^{n-1} \bigl(n\,\degpat(\sigma, v) - 4\,\countpat(\sigma)\bigr) h_W(v)
+  \;\ge\; -6 M_W n^7,
+\]
+by Lemma~\ref{lem:deldup}, so dividing by $n > 0$ gives $\sum_v \degpat(\sigma, v) h_W(v) \ge -6 M_W n^6$.
+Expanding $\degpat(\sigma, v) h_W(v)$ over pairs $(A, B)$ of $3$-subsets of $[n]\setminus\{v\}$ splits into disjoint pairs ($A \cap B = \emptyset$), which biject with pairs $(S, \text{split})$ giving $\sum_{|S|=7} \operatorname{statSingle}(\sigma|_S)$, and overlapping pairs ($A \cap B \neq \emptyset$), of which there are at most $9 n^6$ contributing at most $9 M_W n^6$.
+Combining both bounds gives $\sum_{|S|=7} \operatorname{statSingle}(\sigma|_S) \ge -(6 + 9) M_W n^6 = -15 M_W n^6$.
+\end{proof}
+
+\section{Order-$7$ Permutation Flag Algebra and Exact Integer Certificate}
+
+Let $C_4 = \langle \rho \rangle = \mathrm{Stab}_{D_4}(2413)$ be the $4$-element rotational stabilizer of $2413$, where $\rho$ acts on point diagrams by $(x, y) \mapsto (n - 1 - y, x)$.
+The $5{,}040$ host permutations of $S_7$ compress under $C_4$ into exactly $1{,}272$ orbits.
+We use all three Order-$7$ flag-algebra tiers $(k, m)$ satisfying $2m - k = 7$:
+\begin{itemize}
+  \item Tier $(1, 4)$: $1$ type ($1$), $96$ flags, denominator $d_1 = 4 \cdot 7 \binom{6}{3} = 560$;
+  \item Tier $(3, 5)$: $2$ $C_4$-type orbits ($123$ and $132$), $200$ flags each, denominator $d_3 = 4 \cdot \binom{7}{3}\binom{4}{2} = 840$;
+  \item Tier $(5, 6)$: $33$ $C_4$-type orbits (of which $30$ are active), $36$ flags each, denominator $d_5 = 4 \cdot \binom{7}{5}\binom{2}{1} = 168$.
+\end{itemize}
+The $1$-rooted stationarity denominator is $4 \cdot 7 \binom{6}{3} = 560$, and the $2413$ density denominator on $S_7$ is $\binom{7}{4} = 35$.
+Crucially, $\operatorname{lcm}(35, 560, 840, 168) = 1680$, with exact integer quotients $48$, $3$, $2$, and $10$.
+
+We obtain a low-rank semidefinite certificate with integer scaling denominator $D = 500{,}000$ ($D^2 = 2.5 \times 10^{11}$, which is evenly divisible by $125{,}000$).
+Each active block $b$ is represented directly by exact integer rank-$1$ Cholesky vectors $v_{b, 1}, \dots, v_{b, r_b} \in \mathbb{Z}^{n_b}$ with $|v_{b,j}[i]| \le M_L = 4{,}000{,}000$ (actual maximum $3{,}015{,}590$), so $Q_b = D^{-2} \sum_j v_{b,j} v_{b,j}^T \succeq 0$ is manifestly positive semidefinite by construction.
+The $15$ linearly independent $C_4$-averaged stationarity multipliers $\lambda_j \in D^{-1} \mathbb{Z}$ are combined into a single $96$-entry integer table $W(\tau, r)$ satisfying~\eqref{eq:zerosum} with $|W(\tau, r)| \le M_W = 20{,}000{,}000$ (actual maximum $16{,}645{,}464$).
+
+\begin{table}[h]
+\centering
+\caption{Summary of the exact integer Order-$7$ certificate for $p(2413) \le 13097/125000 = 0.104776$.}
+\label{tab:cert}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Certificate Parameter & Exact Value \\
+\midrule
+Certified rational upper bound $P/Q$ & $13097 / 125000 = 0.1047760000$ \\
+Tightest exact host upper bound (orbit \#613) & $0.1047759155$ \\
+Slia\v{c}an--Stromquist (2018) record & $0.10478046$ \\
+Improvement over 2018 record & $4.46 \times 10^{-6}$ \\
+$S_7$ host permutations / $C_4$-orbits & $5{,}040$ / $1{,}272$ \\
+Active flag blocks / total blocks & $33$ / $36$ \\
+Total SOS rank (tier $(1,4)$ / $(3,5)$ / $(5,6)$) & $204$ ($12$ / $14 + 21$ / $157$) \\
+Stationarity columns (combined zero-sum table) & $15$ ($96$ entries) \\
+Scale denominator $D$ / common LCM & $500{,}000$ / $1{,}680$ \\
+Exact integer RHS $1680 D^2 (P/Q)$ & $44{,}005{,}920{,}000{,}000$ \\
+Maximum integer LHS over all $1{,}272$ orbits & $44{,}005{,}884{,}515{,}596$ \\
+Minimum integer slack across all $5{,}040$ hosts & $+35{,}484{,}404 > 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On every $H \in S_7$, let $\operatorname{hostCertLHS}(H)$ be the exact $C_4$-averaged integer expression
+\[
+  48 D^2 \countpat(H) + \sum_{k=0}^{3} \Bigl(6\,\operatorname{sos}_{14}(\rho^k H) + 4\,\operatorname{sos}_{35}(\rho^k H) + 20\,\operatorname{sos}_{56}(\rho^k H) + 3 D\,\operatorname{statSingle}(\rho^k H)\Bigr),
+\]
+where $\operatorname{sos}_{14}, \operatorname{sos}_{35}, \operatorname{sos}_{56}$ sum over unordered disjoint pairs $\{A, B\}$ (hence the extra factor $2$ absorbed into $6, 4, 20$).
+Pure-kernel evaluation verifies $\operatorname{hostCertLHS}(H) \le 44{,}005{,}920{,}000{,}000$ on all $1{,}272$ canonical $C_4$-orbit representatives, and $C_4$-invariance extends this inequality to all $5{,}040$ permutations in $S_7$.
+
+\begin{proof}[Proof Sketch of Theorem~\ref{thm:main}]
+Let $n \ge 7$ and let $\sigma_{\max} \in S_n$ maximize $\countpat$.
+Since $\rho$ preserves $\countpat$, every rotation $\rho^k \sigma_{\max}$ ($k \in \{0,1,2,3\}$) is also a maximizer of $\countpat$.
+Summing $\operatorname{hostCertLHS}(\sigma_{\max}|_S) \le 44{,}005{,}920{,}000{,}000$ over all $\binom{n}{7}$ subsets $S \subset [n]$ of size $7$:
+\begin{itemize}
+  \item By double-counting $4$-subsets inside $7$-subsets, $\sum_{|S|=7} \countpat(\sigma_{\max}|_S) = \countpat(\sigma_{\max})\binom{n-4}{3}$ and $35\binom{n}{7} = \binom{n}{4}\binom{n-4}{3}$.
+  \item By exact finite-square expansion $\sum_R \bigl(\sum_A v[f(R,A)]\bigr)^2 \ge 0$ minus overlapping pairs $A \cap B \neq \emptyset$, for each rotation $k \in \{0,1,2,3\}$ the three SOS tiers satisfy
+  \[
+    2\sum_{|S|=7}\operatorname{sos}_{14} \ge -108 M_L^2 n^6,\quad
+    2\sum_{|S|=7}\operatorname{sos}_{35} \ge -140 M_L^2 n^6,\quad
+    2\sum_{|S|=7}\operatorname{sos}_{56} \ge -157 M_L^2 n^6.
+  \]
+  \item By Proposition~\ref{prop:stat}, for each rotation $k \in \{0,1,2,3\}$, $\sum_{|S|=7} \operatorname{statSingle}((\rho^k\sigma_{\max})|_S) \ge -15 M_W n^6$.
+\end{itemize}
+Aggregating all error terms across the $4$ rotations yields total error at most
+\[
+  \bigl((1296 + 1120 + 6280) M_L^2 + 180 D M_W\bigr) n^6 \;=\; 140{,}936 \times 10^{12} n^6 \;\le\; 144 \times 10^{15} n^6.
+\]
+Dividing the entire integer inequality by $96{,}000{,}000 = 48 D^2 / 125{,}000$ gives part~(1) with $C_{\mathrm{err}} = 1{,}500{,}000{,}000$.
+For $n \ge 12$, $48\binom{n-4}{3} \ge n^3$ and $192\binom{n}{4} \ge n^4$, from which parts~(2), (3), and~(4) follow by elementary integer arithmetic.
+\end{proof}
+
+\section{Pure-Kernel Lean 4.36.0 Formalization and Independent Verification}
+
+The entire proof is formalized in \texttt{leanprover/lean4:v4.36.0} with \textbf{zero external dependencies} (zero Mathlib) in the public repository \url{https://github.com/ivan-fr/perm-2413-packing-record}.
+Every finite certificate computation is discharged strictly inside Lean's trusted kernel via \texttt{decide +kernel} using $O(\log N)$ balanced binary trees (\texttt{BTree.lean}) and $24$ parallel host-orbit shards (\texttt{HostShard01.lean}--\texttt{HostShard24.lean}, $53$ canonical orbits each), together with a complete pure-kernel orbit-coverage proof (\texttt{OrbitCover.lean}) over all $5{,}040$ permutations of $S_7$.
+Running \texttt{CheckAxioms.lean} confirms that all public theorems depend strictly on standard Lean core axioms (a subset of \texttt{[propext, Classical.choice, Quot.sound]}), with zero custom axioms and zero unverified evaluation.
+
+In addition, \texttt{verifier/verify\_cert.py} provides an independent zero-float Python standard-library (\texttt{fractions.Fraction}) verifier that checks SHA-256 checksums, enumerates $S_7$, reconstructs all $33$ exact integer PSD matrices $Q_b = L_b L_b^T$, checks exact zero-sum of all $15$ stationarity equalities, replays all $1{,}272$ host orbits, and verifies exact Lean--JSON parameter equality.
+
+\section*{Acknowledgments}
+
+The author thanks \textbf{Google Gemini Neon} for assistance with formalization engineering, certificate compression, and proof structuring. All mathematical results are independently verified by the Lean 4.36.0 kernel and the standalone zero-float rational verifier.
+
+\begin{thebibliography}{9}
+
+\bibitem{Price1997}
+A.~Price,
+\emph{Packing densities of layered patterns},
+Ph.D. thesis, University of Pennsylvania, 1997.
+
+\bibitem{Albert2002}
+M.~H. Albert, M.~D. Atkinson, C.~C. Handley, D.~A. Holton, and W.~Stromquist,
+On packing densities of permutations,
+\emph{Electron. J. Combin.} \textbf{9}(1) (2002), Research Paper 5, 20~pp.
+
+\bibitem{Razborov2007}
+A.~A. Razborov,
+Flag algebras,
+\emph{J. Symbolic Logic} \textbf{72}(4) (2007), 1239--1282.
+
+\bibitem{Razborov2010}
+A.~A. Razborov,
+On $3$-hypergraphs with forbidden $4$-vertex configurations,
+\emph{SIAM J. Discrete Math.} \textbf{24}(3) (2010), 946--963.
+
+\bibitem{PresuttiStromquist2010}
+C.~B. Presutti and W.~Stromquist,
+Packing rates of measures and a conjecture for the packing density of $2413$,
+in \emph{Permutation Patterns}, London Math. Soc. Lecture Note Ser. \textbf{376},
+Cambridge Univ. Press, 2010, pp.~3--40.
+
+\bibitem{Vargas2014}
+Y.~Vargas,
+Packing densities of $4$-point patterns,
+computational flag-algebra notes, 2014.
+
+\bibitem{SliacanStromquist2018}
+J.~Slia\v{c}an and W.~Stromquist,
+Improving bounds on packing densities of $4$-point permutations,
+\emph{Discrete Math. Theor. Comput. Sci.} \textbf{19}(2) (2018), \#3,
+\texttt{arXiv:1704.02959}.
+
+\end{thebibliography}
+
+\end{document}

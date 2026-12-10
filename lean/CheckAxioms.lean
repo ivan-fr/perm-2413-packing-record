@@ -1,0 +1,9 @@
+import Perm2413Record.Main
+
+#print axioms Perm2413Record.count2413_finite_bound
+#print axioms Perm2413Record.count2413_density_bound
+#print axioms Perm2413Record.packing_density_2413_beats_2018_record
+#print axioms Perm2413Record.packing_density_2413_exact_rational_bound
+#print axioms Perm2413Record.deg2413_diff_le
+#print axioms Perm2413Record.sumInc7_statSingle_bound
+#print axioms Perm2413Record.Cert.hostCertLHS_le_certRHS

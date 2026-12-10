@@ -318,7 +318,9 @@ private theorem sos14_one_vec_ge {n : Nat} (σ : Perm n) (v : BTree Int) (hv : v
         dsimp only at hiA hiB ⊢
         rw [hiA.1, hiA.2.1, hiA.2.2.1, hiA.2.2.2.1, hiA.2.2.2.2,
             hiB.1, hiB.2.1, hiB.2.2.1, hiB.2.2.2.1, hiB.2.2.2.2]
-      · rw [if_neg (by simp [hord])]
+      · have hnd : ¬(decide (π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v4 < π.v5 ∧ π.v5 < π.v6 ∧ π.v1 < π.v4) = true) := by
+          rw [decide_eq_true_eq]; exact hord
+        rw [if_neg hnd]
         by_cases h14 : (pick7 w0 w1 w2 w3 w4 w5 w6 π.v1).val < (pick7 w0 w1 w2 w3 w4 w5 w6 π.v4).val
         · rw [if_pos h14]
           by_cases hA : (pick7 w0 w1 w2 w3 w4 w5 w6 π.v1).val < (pick7 w0 w1 w2 w3 w4 w5 w6 π.v2).val ∧
@@ -614,7 +616,7 @@ private theorem sort5Fin_pick7 {n : Nat} (w0 w1 w2 w3 w4 w5 w6 : Fin n)
           | cons p4 t5 => cases t5 with
             | nil =>
               cases p0; cases p1; cases p2; cases p3; cases p4
-              simp [List.map_cons, List.map_nil]
+              simp [pw, List.map_cons, List.map_nil]
             | cons _ _ => rw [hres] at hlen5; simp at hlen5
 
 private theorem sos35_one_vec_ge {n : Nat} (σ : Perm n) (s3Target : Nat) (fmap : BTree Nat)
@@ -838,7 +840,9 @@ private theorem sos35_one_vec_ge {n : Nat} (σ : Perm n) (s3Target : Nat) (fmap 
             intro a; match a with | 0 | 1 | 2 | 3 | 4 | 5 | _ + 6 => rfl
           simp only [hpg_any]
         · rw [if_neg hs3, if_neg (fun h => hs3 h.2.2.2.2.2.2.2.2.2)]; omega
-      · rw [if_neg (by simp [hord])]
+      · have hnd : ¬(decide (π.v0 < π.v1 ∧ π.v1 < π.v2 ∧ π.v3 < π.v4 ∧ π.v5 < π.v6 ∧ π.v3 < π.v5) = true) := by
+          rw [decide_eq_true_eq]; exact hord
+        rw [if_neg hnd]
         by_cases h35 : (pick7 w0 w1 w2 w3 w4 w5 w6 π.v3).val < (pick7 w0 w1 w2 w3 w4 w5 w6 π.v5).val
         · rw [if_pos h35]
           by_cases hA : (pick7 w0 w1 w2 w3 w4 w5 w6 π.v0).val < (pick7 w0 w1 w2 w3 w4 w5 w6 π.v1).val ∧
@@ -1036,7 +1040,8 @@ theorem sumInc7_sos35_ge {n : Nat} (σ : Perm n) :
               -((21 : Int) * (4 * (maxVecBound * maxVecBound) * (n : Int) ^ 6)) =
               -(140 * (maxVecBound * maxVecBound) * (n : Int) ^ 6) := by
     rw [← Int.mul_assoc 14, ← Int.mul_assoc 14 4, ← Int.mul_assoc 21, ← Int.mul_assoc 21 4,
-        show (14 * 4 : Int) = 56 from rfl, show (21 * 4 : Int) = 84 from rfl]
+        show (14 * 4 : Int) = 56 from rfl, show (21 * 4 : Int) = 84 from rfl,
+        Int.mul_assoc 56, Int.mul_assoc 84, Int.mul_assoc 140]
     omega
   dsimp only at hb1 hb2 ⊢
   omega
@@ -1296,7 +1301,9 @@ private theorem sos56_one_vec_ge {n : Nat} (σ : Perm n) (s5Target : Nat) (v : B
           rw [hlt1_w _ _ h5 h0, hlt1_w _ _ h5 h1, hlt1_w _ _ h5 h2, hlt1_w _ _ h5 h3, hlt1_w _ _ h5 h4,
               hlt1_w _ _ h6 h0, hlt1_w _ _ h6 h1, hlt1_w _ _ h6 h2, hlt1_w _ _ h6 h3, hlt1_w _ _ h6 h4]
         · rw [if_neg hs5, if_neg (fun h => hs5 h.2.2.2.2.2.2.2.2.2)]; omega
-      · rw [if_neg (by simp [hord])]
+      · have hnd : ¬(decide (π.v0 < π.v1 ∧ π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v3 < π.v4 ∧ π.v5 < π.v6) = true) := by
+          rw [decide_eq_true_eq]; exact hord
+        rw [if_neg hnd]
         by_cases h56' : (pick7 w0 w1 w2 w3 w4 w5 w6 π.v5).val < (pick7 w0 w1 w2 w3 w4 w5 w6 π.v6).val
         · rw [if_pos h56']
           have hno : ¬ ((pick7 w0 w1 w2 w3 w4 w5 w6 π.v0).val < (pick7 w0 w1 w2 w3 w4 w5 w6 π.v1).val ∧
@@ -1484,7 +1491,8 @@ theorem sumInc7_sos56_ge {n : Nat} (σ : Perm n) :
               else 0) := by
         rw [← sumInc7_add]; apply sumInc7_congr; intro _ _ _ _ _ _ _ _ _ _ _ _ _; rw [sumListInt_cons]
       rw [hsplit, Int.mul_add]
-      rw [Int.natCast_add, Int.neg_add, Int.add_mul]
+      rw [Int.natCast_add, Int.neg_add, Int.add_mul, Int.neg_mul, Int.neg_mul]
+      rw [Int.neg_mul] at ih
       dsimp only at h1 ih ⊢
       omega
   have h120 := hall_sc (List.range 120)

@@ -148,37 +148,37 @@ theorem rankInP7_lt_of_lt (p : P7) (a b : Fin 7) (hlt : p.get a.val < p.get b.va
   | ⟨0, h⟩ =>
     have hs : (if p.v0 < p.get (⟨0, h⟩ : Fin 7).val then 1 else 0) < (if p.v0 < p.get b.val then 1 else 0) := by
       have ha : p.get (⟨0, h⟩ : Fin 7).val = p.v0 := rfl
-      rw [ha] at hlt ⊢; split <;> split <;> omega
+      rw [ha] at hlt ⊢; simp [hlt]
     omega
   | ⟨1, h⟩ =>
     have hs : (if p.v1 < p.get (⟨1, h⟩ : Fin 7).val then 1 else 0) < (if p.v1 < p.get b.val then 1 else 0) := by
       have ha : p.get (⟨1, h⟩ : Fin 7).val = p.v1 := rfl
-      rw [ha] at hlt ⊢; split <;> split <;> omega
+      rw [ha] at hlt ⊢; simp [hlt]
     omega
   | ⟨2, h⟩ =>
     have hs : (if p.v2 < p.get (⟨2, h⟩ : Fin 7).val then 1 else 0) < (if p.v2 < p.get b.val then 1 else 0) := by
       have ha : p.get (⟨2, h⟩ : Fin 7).val = p.v2 := rfl
-      rw [ha] at hlt ⊢; split <;> split <;> omega
+      rw [ha] at hlt ⊢; simp [hlt]
     omega
   | ⟨3, h⟩ =>
     have hs : (if p.v3 < p.get (⟨3, h⟩ : Fin 7).val then 1 else 0) < (if p.v3 < p.get b.val then 1 else 0) := by
       have ha : p.get (⟨3, h⟩ : Fin 7).val = p.v3 := rfl
-      rw [ha] at hlt ⊢; split <;> split <;> omega
+      rw [ha] at hlt ⊢; simp [hlt]
     omega
   | ⟨4, h⟩ =>
     have hs : (if p.v4 < p.get (⟨4, h⟩ : Fin 7).val then 1 else 0) < (if p.v4 < p.get b.val then 1 else 0) := by
       have ha : p.get (⟨4, h⟩ : Fin 7).val = p.v4 := rfl
-      rw [ha] at hlt ⊢; split <;> split <;> omega
+      rw [ha] at hlt ⊢; simp [hlt]
     omega
   | ⟨5, h⟩ =>
     have hs : (if p.v5 < p.get (⟨5, h⟩ : Fin 7).val then 1 else 0) < (if p.v5 < p.get b.val then 1 else 0) := by
       have ha : p.get (⟨5, h⟩ : Fin 7).val = p.v5 := rfl
-      rw [ha] at hlt ⊢; split <;> split <;> omega
+      rw [ha] at hlt ⊢; simp [hlt]
     omega
   | ⟨6, h⟩ =>
     have hs : (if p.v6 < p.get (⟨6, h⟩ : Fin 7).val then 1 else 0) < (if p.v6 < p.get b.val then 1 else 0) := by
       have ha : p.get (⟨6, h⟩ : Fin 7).val = p.v6 := rfl
-      rw [ha] at hlt ⊢; split <;> split <;> omega
+      rw [ha] at hlt ⊢; simp [hlt]
     omega
 
 theorem rankInP7_lt_iff (p : P7) (hdist : ∀ i j : Fin 7, i ≠ j → p.get i.val ≠ p.get j.val)
@@ -713,20 +713,33 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
         unfold lt1
         have hiff := hpw_lt (π.get b.val) (π.get a.val) (hπ_lt b) (hπ_lt a)
         by_cases h : π.get b.val < π.get a.val
-        · simp [h, hiff.mpr h]
-        · simp [h, fun hc => h (hiff.mp hc)]
+        · have h' := hiff.mpr h
+          simp [h, h']
+        · have h' : ¬((pick7 w0 w1 w2 w3 w4 w5 w6 (π.get b.val)).val <
+                      (pick7 w0 w1 w2 w3 w4 w5 w6 (π.get a.val)).val) :=
+            fun hc => h (hiff.mp hc)
+          simp [h, h']
       have hrank_π : ∀ k : Fin 7, rankInP7 π (π.get k.val) = π.get k.val := by
         have hstd : standardizeP7 π = π := eq_of_beq ((List.all_eq_true.mp allPerms7P7_std) π hπmem)
         intro k
-        have := congrArg (fun q => q.get k.val) hstd
         match k with
-        | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ | ⟨5, _⟩ | ⟨6, _⟩ => exact this
+        | ⟨0, _⟩ => exact congrArg P7.v0 hstd
+        | ⟨1, _⟩ => exact congrArg P7.v1 hstd
+        | ⟨2, _⟩ => exact congrArg P7.v2 hstd
+        | ⟨3, _⟩ => exact congrArg P7.v3 hstd
+        | ⟨4, _⟩ => exact congrArg P7.v4 hstd
+        | ⟨5, _⟩ => exact congrArg P7.v5 hstd
+        | ⟨6, _⟩ => exact congrArg P7.v6 hstd
       have hπ_eq_k : ∀ k : Fin 7, π.get k.val = (rPerm.val k).val := by
         intro k
         rw [← hrank_π k]
-        have h0 := (hlt_eq k 0).symm; have h1 := (hlt_eq k 1).symm; have h2 := (hlt_eq k 2).symm
-        have h3 := (hlt_eq k 3).symm; have h4 := (hlt_eq k 4).symm; have h5 := (hlt_eq k 5).symm
-        have h6 := (hlt_eq k 6).symm
+        have h0 : lt1 (π.get k.val) (π.get 0) = lt1 (xs k.val).val (xs 0).val := (hlt_eq k 0).symm
+        have h1 : lt1 (π.get k.val) (π.get 1) = lt1 (xs k.val).val (xs 1).val := (hlt_eq k 1).symm
+        have h2 : lt1 (π.get k.val) (π.get 2) = lt1 (xs k.val).val (xs 2).val := (hlt_eq k 2).symm
+        have h3 : lt1 (π.get k.val) (π.get 3) = lt1 (xs k.val).val (xs 3).val := (hlt_eq k 3).symm
+        have h4 : lt1 (π.get k.val) (π.get 4) = lt1 (xs k.val).val (xs 4).val := (hlt_eq k 4).symm
+        have h5 : lt1 (π.get k.val) (π.get 5) = lt1 (xs k.val).val (xs 5).val := (hlt_eq k 5).symm
+        have h6 : lt1 (π.get k.val) (π.get 6) = lt1 (xs k.val).val (xs 6).val := (hlt_eq k 6).symm
         change lt1 (π.get k.val) (π.get 0) + lt1 (π.get k.val) (π.get 1) +
                lt1 (π.get k.val) (π.get 2) + lt1 (π.get k.val) (π.get 3) +
                lt1 (π.get k.val) (π.get 4) + lt1 (π.get k.val) (π.get 5) +
@@ -740,12 +753,17 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
                lt1 ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get k.val) (xs 6).val
         rw [hpx_get k, h0, h1, h2, h3, h4, h5, h6]
       have hπeq : π = π0 := by
-        cases π
-        dsimp [π0, permToP7]
-        have h0 := hπ_eq_k 0; have h1 := hπ_eq_k 1; have h2 := hπ_eq_k 2; have h3 := hπ_eq_k 3
-        have h4 := hπ_eq_k 4; have h5 := hπ_eq_k 5; have h6 := hπ_eq_k 6
-        dsimp [P7.get] at h0 h1 h2 h3 h4 h5 h6
-        rw [h0, h1, h2, h3, h4, h5, h6]
+        cases π with
+        | mk a0 a1 a2 a3 a4 a5 a6 =>
+          have h0 : a0 = (rPerm.val 0).val := hπ_eq_k 0
+          have h1 : a1 = (rPerm.val 1).val := hπ_eq_k 1
+          have h2 : a2 = (rPerm.val 2).val := hπ_eq_k 2
+          have h3 : a3 = (rPerm.val 3).val := hπ_eq_k 3
+          have h4 : a4 = (rPerm.val 4).val := hπ_eq_k 4
+          have h5 : a5 = (rPerm.val 5).val := hπ_eq_k 5
+          have h6 : a6 = (rPerm.val 6).val := hπ_eq_k 6
+          dsimp [π0, permToP7]
+          rw [h0, h1, h2, h3, h4, h5, h6]
       subst hπeq
       -- Now recover `w_j = u_j` from `xs k = pick7 w0..w6 (rPerm k)` at `k = sPerm j`!
       have hwu : ∀ j : Fin 7, pick7 w0 w1 w2 w3 w4 w5 w6 j.val = xs (sPerm.val j).val := by
@@ -796,7 +814,13 @@ theorem sumDistinct7_eq_sumInc7 {n : Nat}
               x6 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v6 :=
             ⟨(hmatch_k 0).symm, (hmatch_k 1).symm, (hmatch_k 2).symm, (hmatch_k 3).symm,
              (hmatch_k 4).symm, (hmatch_k 5).symm, (hmatch_k 6).symm⟩
-          simp only [hall, ite_true]
+          have hl : (if x0 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v0 ∧ x1 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v1 ∧
+              x2 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v2 ∧ x3 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v3 ∧
+              x4 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v4 ∧ x5 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v5 ∧
+              x6 = pick7 u0 u1 u2 u3 u4 u5 u6 π0.v6
+              then G x0 x1 x2 x3 x4 x5 x6 else 0) = G x0 x1 x2 x3 x4 x5 x6 :=
+            ite_eq_left.mpr (fun h => absurd hall h)
+          rw [hl, ite_eq_left.mpr (fun h => absurd rfl h)]
         · rw [if_neg hπ, if_neg]
           intro hc
           have := huniq u0 u1 u2 u3 u4 u5 u6 π hu_inc.1 hu_inc.2.1 hu_inc.2.2.1 hu_inc.2.2.2.1

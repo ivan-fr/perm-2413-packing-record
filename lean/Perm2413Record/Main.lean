@@ -219,9 +219,9 @@ private theorem pow3_le_48_choose3 (n : Nat) (hn : 12 ≤ n) : n ^ 3 ≤ 48 * ch
   have h8 : (2 * (n - 4)) * (2 * (n - 5)) * (2 * (n - 6)) = 8 * ((n - 4) * (n - 5) * (n - 6)) := by
     calc (2 * (n - 4)) * (2 * (n - 5)) * (2 * (n - 6))
         = (4 * ((n - 4) * (n - 5))) * (2 * (n - 6)) := by
-          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n - 4) 2, ← Nat.mul_assoc 2 2]; rfl
+          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n - 4) 2, ← Nat.mul_assoc 2 2]
       _ = 8 * ((n - 4) * (n - 5) * (n - 6)) := by
-          rw [Nat.mul_assoc 4, Nat.mul_left_comm ((n - 4) * (n - 5)) 2, ← Nat.mul_assoc 4 2]; rfl
+          rw [Nat.mul_assoc 4, Nat.mul_left_comm ((n - 4) * (n - 5)) 2, ← Nat.mul_assoc 4 2]
   rw [hp3]
   omega
 
@@ -239,9 +239,9 @@ private theorem pow4_le_192_choose4 (n : Nat) (hn : 12 ≤ n) : n ^ 4 ≤ 192 * 
     calc n * (2 * (n - 1)) * (2 * (n - 2)) * (2 * (n - 3))
         = (2 * (n * (n - 1))) * (2 * (n - 2)) * (2 * (n - 3)) := by rw [Nat.mul_left_comm n 2]
       _ = (4 * (n * (n - 1) * (n - 2))) * (2 * (n - 3)) := by
-          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n * (n - 1)) 2, ← Nat.mul_assoc 2 2]; rfl
+          rw [Nat.mul_assoc 2, Nat.mul_left_comm (n * (n - 1)) 2, ← Nat.mul_assoc 2 2]
       _ = 8 * (n * (n - 1) * (n - 2) * (n - 3)) := by
-          rw [Nat.mul_assoc 4, Nat.mul_left_comm (n * (n - 1) * (n - 2)) 2, ← Nat.mul_assoc 4 2]; rfl
+          rw [Nat.mul_assoc 4, Nat.mul_left_comm (n * (n - 1) * (n - 2)) 2, ← Nat.mul_assoc 4 2]
   rw [hp4]
   omega
 
@@ -318,7 +318,7 @@ theorem packing_density_2413_beats_2018_record :
     every `n ≥ N0` and every `σ : Perm n`:
       `125000 * epsDen * count2413 σ ≤ (13097 * epsDen + 125000 * epsNum) * choose4 n`. -/
 theorem packing_density_2413_exact_rational_bound (epsNum epsDen : Nat)
-    (hnum : 0 < epsNum) (hden : 0 < epsDen) :
+    (hnum : 0 < epsNum) (_hden : 0 < epsDen) :
     ∃ N0 : Nat, ∀ n ≥ N0, ∀ σ : Perm n,
       certDen * epsDen * count2413 σ ≤
         (certNum * epsDen + certDen * epsNum) * choose4 n := by

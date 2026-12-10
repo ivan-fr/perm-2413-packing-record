@@ -325,6 +325,8 @@ private theorem sos14_one_vec_ge {n : Nat} (σ : Perm n) (v : BTree Int) (hv : v
           · rw [if_neg hA]; omega
         · rw [if_neg h14]
     rw [sumListInt_congr allPerms7P7 hcon, sumListInt_filter]
+    have hflt : allPerms7P7.filter (fun π => decide (π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v4 < π.v5 ∧ π.v5 < π.v6 ∧ π.v1 < π.v4)) = perms14Lt := rfl
+    rw [hflt]
     rw [sumListInt_map_eq perms14Lt splits14 _ _
       (fun t => BTree.get 7 v (lehmer4 (p.get t.1) (p.get t.2.1) (p.get t.2.2.1) (p.get t.2.2.2.1) * 4 + t.2.2.2.2.1) *
                 BTree.get 7 v (lehmer4 (p.get t.2.2.2.2.2.1) (p.get t.2.2.2.2.2.2.1)
@@ -865,6 +867,8 @@ private theorem sos35_one_vec_ge {n : Nat} (σ : Perm n) (s3Target : Nat) (fmap 
           · rw [if_neg hA]; omega
         · rw [if_neg h35]
     rw [sumListInt_congr allPerms7P7 hcon, sumListInt_filter]
+    have hflt : allPerms7P7.filter (fun π => decide (π.v0 < π.v1 ∧ π.v1 < π.v2 ∧ π.v3 < π.v4 ∧ π.v5 < π.v6 ∧ π.v3 < π.v5)) = perms35Lt := rfl
+    rw [hflt]
     rw [sumListInt_map_eq perms35Lt splits35 _ _
       (fun t =>
         if lehmer3 (p.get t.1) (p.get t.2.1) (p.get t.2.2.1) = s3Target then
@@ -1289,6 +1293,8 @@ private theorem sos56_one_vec_ge {n : Nat} (σ : Perm n) (s5Target : Nat) (v : B
           rw [if_neg (fun h => hno ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩)]; omega
         · rw [if_neg h56']
     rw [sumListInt_congr allPerms7P7 hcon, sumListInt_filter]
+    have hflt : allPerms7P7.filter (fun π => decide (π.v0 < π.v1 ∧ π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v3 < π.v4 ∧ π.v5 < π.v6)) = perms56Lt := rfl
+    rw [hflt]
     rw [sumListInt_map_eq perms56Lt splits56 _ _
       (fun t =>
         let y0 := p.get t.1; let y1 := p.get t.2.1; let y2 := p.get t.2.2.1; let y3 := p.get t.2.2.2.1; let y4 := p.get t.2.2.2.2.1

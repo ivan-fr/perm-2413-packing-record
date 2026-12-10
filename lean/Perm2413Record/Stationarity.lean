@@ -1237,6 +1237,8 @@ theorem sumInc7_statSingle_bound {n : Nat} (hn : 1 ≤ n) (σ : Perm n)
           rw [if_neg hB]; omega
         · rw [if_neg hA]; omega
     rw [sumListInt_congr allPerms7P7 hcon, sumListInt_filter]
+    have hflt : allPerms7P7.filter (fun π => decide (π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v4 < π.v5 ∧ π.v5 < π.v6)) = permsStat140 := rfl
+    rw [hflt]
     -- Use `permsStat140_eq_statSplits` to rewrite `sumListInt permsStat140` to `statSingle p`!
     have hmap : ∀ (α β γ : Type) (l1 : List α) (l2 : List β) (f1 : α → γ) (f2 : β → γ) (g : γ → Int),
         l1.map f1 = l2.map f2 → sumListInt l1 (fun x => g (f1 x)) = sumListInt l2 (fun y => g (f2 y)) := by

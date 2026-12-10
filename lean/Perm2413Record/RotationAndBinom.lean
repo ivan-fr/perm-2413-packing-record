@@ -384,6 +384,9 @@ private theorem sortedSubP7_of_pick {n : Nat} (σ : Perm n) (w0 w1 w2 w3 w4 w5 w
   have hxs_s : ∀ j : Fin 7, xs (sPerm.val j).val = pick7 w0 w1 w2 w3 w4 w5 w6 j.val := by
     intro j
     rw [hxs_k (sPerm.val j), ← hr_eq (sPerm.val j), congrArg Fin.val (rPerm.val_invPerm j)]
+  change standardizeP7 (subRawP7 σ (xs (sPerm.val 0).val) (xs (sPerm.val 1).val) (xs (sPerm.val 2).val)
+                                   (xs (sPerm.val 3).val) (xs (sPerm.val 4).val) (xs (sPerm.val 5).val)
+                                   (xs (sPerm.val 6).val)) = _
   rw [hxs_s 0, hxs_s 1, hxs_s 2, hxs_s 3, hxs_s 4, hxs_s 5, hxs_s 6]
   rfl
 
@@ -482,7 +485,7 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
          hpinj _ _ hval.2.2.2.2.2.1 hval.2.2.2.2.2.2.1 hval.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
       dsimp only [G1]
       rw [dif_pos hd, sortedSubP7_of_pick (rot90 σ) w0 w1 w2 w3 w4 w5 w6 h01 h12 h23 h34 h45 h56 π hπ hd]
-    rw [sumListInt_congr allPerms7P7 hcon, sumListInt_const, allPerms7P7_len]
+    rw [sumListInt_congr allPerms7P7 hcon, sumListInt_const, allPerms7P7_len]; rfl
   have h2 : sumDistinct7 n G2 =
       5040 * sumInc7 n (fun w0 w1 w2 w3 w4 w5 w6 => F (rot90P7 (standardizeP7 (subRawP7 σ w0 w1 w2 w3 w4 w5 w6)))) := by
     rw [sumDistinct7_eq_sumInc7, ← sumInc7_mul_left]
@@ -534,7 +537,7 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
          hpinj _ _ hval.2.2.2.2.2.1 hval.2.2.2.2.2.2.1 hval.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
       dsimp only [G2]
       rw [dif_pos hd, sortedSubP7_of_pick σ w0 w1 w2 w3 w4 w5 w6 h01 h12 h23 h34 h45 h56 π hπ hd]
-    rw [sumListInt_congr allPerms7P7 hcon, sumListInt_const, allPerms7P7_len]
+    rw [sumListInt_congr allPerms7P7 hcon, sumListInt_const, allPerms7P7_len]; rfl
   -- Prove `sumDistinct7 n G1 = sumDistinct7 n G2` by applying `sumInt_bij e eInv` 7 times!
   have h12 : sumDistinct7 n G1 = sumDistinct7 n G2 := by
     unfold sumDistinct7
@@ -574,8 +577,13 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
       have hwlt : ∀ a b : Fin 7, a.val < b.val → (xs (sX.val a).val).val < (xs (sX.val b).val).val := by
         intro a b hab
         rw [← hpx_get (sX.val a), ← hpx_get (sX.val b), ← rankInP7_lt_iff _ hdist_x (sX.val a) (sX.val b)]
-        have ha := congrArg Fin.val (rX.val_invPerm a); have hb := congrArg Fin.val (rX.val_invPerm b)
-        dsimp [rX, subPerm7] at ha hb; omega
+        have ha : rankInP7 (subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6)
+                    ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get (sX.val a).val) = a.val :=
+          congrArg Fin.val (rX.val_invPerm a)
+        have hb : rankInP7 (subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6)
+                    ((subRawP7 (idPerm n) x0 x1 x2 x3 x4 x5 x6).get (sX.val b).val) = b.val :=
+          congrArg Fin.val (rX.val_invPerm b)
+        rw [ha, hb]; exact hab
       have hdw : allDistinct7 w0 w1 w2 w3 w4 w5 w6 :=
         allDistinct7_of_inc (hwlt 0 1 (by decide)) (hwlt 1 2 (by decide)) (hwlt 2 3 (by decide))
                             (hwlt 3 4 (by decide)) (hwlt 4 5 (by decide)) (hwlt 5 6 (by decide))
@@ -662,9 +670,10 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
         have hfind : ∀ t : Fin 7, findIdxP7 H t.val = ((invPerm HPerm).val t).val := by
           intro t
           let k := (invPerm HPerm).val t
+          change findIdxP7 H t.val = k.val
           have hk : (HPerm.val k).val = t.val := congrArg Fin.val (HPerm.val_invPerm t)
-          have hne : ∀ j : Fin 7, j ≠ k → (HPerm.val j).val ≠ t.val := fun j hjk h =>
-            hjk (HPerm.inj j k (Fin.ext (by omega)))
+          have hne : ∀ j : Fin 7, j.val ≠ k.val → (HPerm.val j).val ≠ t.val := fun j hjk h =>
+            hjk (congrArg Fin.val (HPerm.inj j k (Fin.ext (by omega))))
           dsimp [findIdxP7, H, permToP7]
           match k, hk, hne with
           | ⟨0, _⟩, hk, _ => simp [hk]
@@ -694,11 +703,11 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
         have hga : (subRawP7 (rot90 σ) z0 z1 z2 z3 z4 z5 z6).get a.val = (ws (RPerm.val a).val).val := by
           match a with
           | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ | ⟨5, _⟩ | ⟨6, _⟩ =>
-            simp only [subRawP7, P7.get, z0, z1, z2, z3, z4, z5, z6, e, rot90_spec]
+            simp only [subRawP7, P7.get, z0, z1, z2, z3, z4, z5, z6, e, rot90_spec]; rfl
         have hgb : (subRawP7 (rot90 σ) z0 z1 z2 z3 z4 z5 z6).get b.val = (ws (RPerm.val b).val).val := by
           match b with
           | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ | ⟨5, _⟩ | ⟨6, _⟩ =>
-            simp only [subRawP7, P7.get, z0, z1, z2, z3, z4, z5, z6, e, rot90_spec]
+            simp only [subRawP7, P7.get, z0, z1, z2, z3, z4, z5, z6, e, rot90_spec]; rfl
         have hra : (permToP7 RPerm).get a.val = (RPerm.val a).val := by
           match a with | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ | ⟨5, _⟩ | ⟨6, _⟩ => rfl
         have hrb : (permToP7 RPerm).get b.val = (RPerm.val b).val := by
@@ -825,35 +834,57 @@ theorem count_disj_inc3 {n : Nat} (i0 i1 i2 i3 : Fin n)
       have d1 : ¬(i1.val < x.val) := by omega
       have d2 : ¬(i2.val < x.val) := by omega
       have d3 : ¬(i3.val < x.val) := by omega
-      simp only [d0, d1, d2, d3, ↓reduceIte, Nat.add_zero, Nat.sub_zero]
-      rw [skip1_of_lt c0, skip1_of_lt (by omega), skip1_of_lt (by omega), skip1_of_lt (by omega)]
+      simp only [d0, d1, d2, d3, ↓reduceIte]
+      have hs0 : skip1 i0.val (x.val - (0 + 0 + 0 + 0)) = x.val := by
+        rw [skip1_of_lt (by omega)]; omega
+      rw [hs0, skip1_of_lt (p := i1.val) (by omega), skip1_of_lt (p := i2.val) (by omega), skip1_of_lt (p := i3.val) (by omega)]
     · by_cases c1 : x.val < i1.val
       · have d0 : i0.val < x.val := by omega
         have d1 : ¬(i1.val < x.val) := by omega
         have d2 : ¬(i2.val < x.val) := by omega
         have d3 : ¬(i3.val < x.val) := by omega
         simp only [d0, d1, d2, d3, ↓reduceIte]
-        rw [skip1_of_ge (by omega), skip1_of_lt (by omega), skip1_of_lt (by omega), skip1_of_lt (by omega)]; omega
+        have hs0 : skip1 i0.val (x.val - (1 + 0 + 0 + 0)) = x.val := by
+          rw [skip1_of_ge (by omega)]; omega
+        rw [hs0, skip1_of_lt (p := i1.val) (by omega), skip1_of_lt (p := i2.val) (by omega), skip1_of_lt (p := i3.val) (by omega)]
       · by_cases c2 : x.val < i2.val
         · have d0 : i0.val < x.val := by omega
           have d1 : i1.val < x.val := by omega
           have d2 : ¬(i2.val < x.val) := by omega
           have d3 : ¬(i3.val < x.val) := by omega
           simp only [d0, d1, d2, d3, ↓reduceIte]
-          rw [skip1_of_ge (by omega), skip1_of_ge (by omega), skip1_of_lt (by omega), skip1_of_lt (by omega)]; omega
+          have hs0 : skip1 i0.val (x.val - (1 + 1 + 0 + 0)) = x.val - 1 := by
+            rw [skip1_of_ge (by omega)]; omega
+          have hs1 : skip1 i1.val (x.val - 1) = x.val := by
+            rw [skip1_of_ge (by omega)]; omega
+          rw [hs0, hs1, skip1_of_lt (p := i2.val) (by omega), skip1_of_lt (p := i3.val) (by omega)]
         · by_cases c3 : x.val < i3.val
           · have d0 : i0.val < x.val := by omega
             have d1 : i1.val < x.val := by omega
             have d2 : i2.val < x.val := by omega
             have d3 : ¬(i3.val < x.val) := by omega
             simp only [d0, d1, d2, d3, ↓reduceIte]
-            rw [skip1_of_ge (by omega), skip1_of_ge (by omega), skip1_of_ge (by omega), skip1_of_lt (by omega)]; omega
+            have hs0 : skip1 i0.val (x.val - (1 + 1 + 1 + 0)) = x.val - 2 := by
+              rw [skip1_of_ge (by omega)]; omega
+            have hs1 : skip1 i1.val (x.val - 2) = x.val - 1 := by
+              rw [skip1_of_ge (by omega)]; omega
+            have hs2 : skip1 i2.val (x.val - 1) = x.val := by
+              rw [skip1_of_ge (by omega)]; omega
+            rw [hs0, hs1, hs2, skip1_of_lt (p := i3.val) (by omega)]
           · have d0 : i0.val < x.val := by omega
             have d1 : i1.val < x.val := by omega
             have d2 : i2.val < x.val := by omega
             have d3 : i3.val < x.val := by omega
             simp only [d0, d1, d2, d3, ↓reduceIte]
-            rw [skip1_of_ge (by omega), skip1_of_ge (by omega), skip1_of_ge (by omega), skip1_of_ge (by omega)]; omega
+            have hs0 : skip1 i0.val (x.val - (1 + 1 + 1 + 1)) = x.val - 3 := by
+              rw [skip1_of_ge (by omega)]; omega
+            have hs1 : skip1 i1.val (x.val - 3) = x.val - 2 := by
+              rw [skip1_of_ge (by omega)]; omega
+            have hs2 : skip1 i2.val (x.val - 2) = x.val - 1 := by
+              rw [skip1_of_ge (by omega)]; omega
+            have hs3 : skip1 i3.val (x.val - 1) = x.val := by
+              rw [skip1_of_ge (by omega)]; omega
+            rw [hs0, hs1, hs2, hs3]
   have hsum_drop : ∀ (f : Fin n → Int),
       (sumInt n fun y => if y ≠ i0 ∧ y ≠ i1 ∧ y ≠ i2 ∧ y ≠ i3 then f y else 0) =
       sumInt (n - 4) (fun k => f (skip4 i0 i1 i2 i3 k)) := by
@@ -888,7 +919,7 @@ theorem count_disj_inc3 {n : Nat} (i0 i1 i2 i3 : Fin n)
       rw [hcon, sumInt_single]
     · rw [if_neg hy]
       rw [sumInt_congr (g := fun _ => 0)]
-      · exact sumInt_zero (n - 4)
+      · exact (sumInt_zero (n - 4)).symm
       · intro k
         have hs := hskip_ne k
         have hne : y ≠ skip4 i0 i1 i2 i3 k := fun heq => hy (heq ▸ hs)
@@ -921,20 +952,21 @@ theorem count_disj_inc3 {n : Nat} (i0 i1 i2 i3 : Fin n)
             simp [hd7, hinc]
           · rw [if_neg hinc, if_neg (fun hc => hinc hc.2)]
         · rw [if_neg hy2, if_neg]
-          intro hc; exact hy2 ⟨Ne.symm hc.1.2.2.2.2.2.1, Ne.symm hc.1.2.2.2.2.2.2.2.2.2.2.1,
-                               Ne.symm hc.1.2.2.2.2.2.2.2.2.2.2.2.2.2.1, Ne.symm hc.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+          intro hc
+          let ⟨_, _, _, _, _, h0y2, _, _, _, _, h1y2, _, _, _, h2y2, _, _, h3y2, _, _, _⟩ := hc.1
+          exact hy2 ⟨Ne.symm h0y2, Ne.symm h1y2, Ne.symm h2y2, Ne.symm h3y2⟩
       · rw [if_neg hy1]; rw [sumInt_congr (g := fun _ => 0)]
         · exact sumInt_zero n
         · intro y2; rw [if_neg]; intro hc
-          exact hy1 ⟨Ne.symm hc.1.2.2.2.2.1, Ne.symm hc.1.2.2.2.2.2.2.2.2.2.1,
-                     Ne.symm hc.1.2.2.2.2.2.2.2.2.2.2.2.2.1, Ne.symm hc.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+          let ⟨_, _, _, _, h0y1, _, _, _, _, h1y1, _, _, _, h2y1, _, _, h3y1, _, _, _, _⟩ := hc.1
+          exact hy1 ⟨Ne.symm h0y1, Ne.symm h1y1, Ne.symm h2y1, Ne.symm h3y1⟩
     · rw [if_neg hy0]; rw [sumInt_congr (g := fun _ => 0)]
       · exact sumInt_zero n
       · intro y1; rw [sumInt_congr (g := fun _ => 0)]
         · exact sumInt_zero n
         · intro y2; rw [if_neg]; intro hc
-          exact hy0 ⟨Ne.symm hc.1.2.2.2.1, Ne.symm hc.1.2.2.2.2.2.2.2.2.1,
-                     Ne.symm hc.1.2.2.2.2.2.2.2.2.2.2.2.1, Ne.symm hc.1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+          let ⟨_, _, _, h0y0, _, _, _, _, h1y0, _, _, _, h2y0, _, _, h3y0, _, _, _, _, _⟩ := hc.1
+          exact hy0 ⟨Ne.symm h0y0, Ne.symm h1y0, Ne.symm h2y0, Ne.symm h3y0⟩
   rw [hrw, hsum_drop]
   simp only [hsum_drop, hskip_lt]
   unfold countInc3
@@ -1079,7 +1111,8 @@ theorem sumInc7_count2413 {n : Nat} (σ : Perm n) :
       intro hc
       exact hord ⟨hlt01.mp hc.1, hlt12.mp hc.2.1, hlt23.mp hc.2.2.1, hlt45.mp hc.2.2.2.2.1, hlt56.mp hc.2.2.2.2.2⟩
   rw [sumListInt_congr allPerms7P7 hcon, sumListInt_filter]
-  change sumListInt perms74 _ = _
+  have hflt : allPerms7P7.filter (fun π => decide (π.v0 < π.v1 ∧ π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v4 < π.v5 ∧ π.v5 < π.v6)) = perms74 := rfl
+  rw [hflt]
   have hchk := eq_of_beq ((List.all_eq_true.mp perms74_eq_count2413P7_all) (standardizeP7 p) hp_mem)
   -- Convert `Nat` foldl equality `hchk` to `sumListInt`!
   have hnat_int : ∀ (l : List P7) (f : P7 → Nat),
@@ -1186,8 +1219,8 @@ theorem mul_35_countInc7 (n : Nat) :
         rw [if_neg]; intro hc
         exact hord ⟨hlt01.mp hc.1, hlt12.mp hc.2.1, hlt23.mp hc.2.2.1, hlt45.mp hc.2.2.2.1, hlt56.mp hc.2.2.2.2⟩
     rw [sumListInt_congr allPerms7P7 hcon, sumListInt_filter]
-    change sumListInt perms74 (fun _ => (1 : Int)) = 35
-    rw [sumListInt_const, perms74_len]
+    have hflt : allPerms7P7.filter (fun π => decide (π.v0 < π.v1 ∧ π.v1 < π.v2 ∧ π.v2 < π.v3 ∧ π.v4 < π.v5 ∧ π.v5 < π.v6)) = perms74 := rfl
+    rw [hflt, sumListInt_const, perms74_len]
     omega
   rw [hLHS, hRHS] at hSD
   omega
@@ -1423,8 +1456,7 @@ theorem mul24_countInc4 (n : Nat) : 24 * countInc4 n = n * (n - 1) * (n - 2) * (
             rw [e1, e2, e3, e4, e5, e6, e7, e8]
             calc (t + 4) * (t + 3) * (t + 2) * (t + 1)
                 = (t + 3) * (t + 2) * (t + 1) * (t + 4) := by
-                  rw [Nat.mul_assoc (t + 4), Nat.mul_assoc (t + 4), Nat.mul_comm (t + 4),
-                      ← Nat.mul_assoc (t + 3)]
+                  rw [Nat.mul_assoc (t + 4), Nat.mul_assoc (t + 4), Nat.mul_comm (t + 4)]
               _ = (t + 3) * (t + 2) * (t + 1) * t + (t + 3) * (t + 2) * (t + 1) * 4 := by rw [Nat.mul_add]
               _ = (t + 3) * (t + 2) * (t + 1) * t + 4 * ((t + 3) * (t + 2) * (t + 1)) := by
                   rw [Nat.mul_comm ((t + 3) * (t + 2) * (t + 1)) 4]

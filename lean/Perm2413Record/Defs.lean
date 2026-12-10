@@ -226,9 +226,9 @@ theorem sumInt_single {n : Nat} (k : Fin n) (c : Int) :
         apply sumInt_congr; intro i
         by_cases hi : i = k'
         · have hi' : i.castSucc = k := (hmatch i).mpr hi
-          split <;> split <;> first | rfl | contradiction
+          split <;> first | rfl | contradiction
         · have hi' : i.castSucc ≠ k := fun h => hi ((hmatch i).mp h)
-          split <;> split <;> first | rfl | contradiction
+          split <;> first | rfl | contradiction
       rw [h1, ih k']; simp [hne]
 
 theorem sumNat_single {n : Nat} (k : Fin n) (c : Nat) :
@@ -264,9 +264,9 @@ theorem sumInt_bij {n : Nat} (e eInv : Fin n → Fin n)
     apply sumInt_congr; intro i
     by_cases hi : i = eInv j
     · have hj' : j = e i := (hiff i).mpr hi
-      split <;> split <;> first | rfl | contradiction
+      split <;> first | rfl | contradiction
     · have hj' : j ≠ e i := fun h => hi ((hiff i).mp h)
-      split <;> split <;> first | rfl | contradiction
+      split <;> first | rfl | contradiction
   rw [hrew, sumInt_single]
 
 theorem sumNat_bij {n : Nat} (e eInv : Fin n → Fin n)

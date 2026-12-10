@@ -676,16 +676,39 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
             hjk (congrArg Fin.val (HPerm.inj j k (Fin.ext (by omega))))
           dsimp [findIdxP7, H, permToP7]
           match k, hk, hne with
-          | ⟨0, _⟩, hk, _ => simp [hk]
-          | ⟨1, _⟩, hk, hne => simp [hk, hne 0 (by decide)]
-          | ⟨2, _⟩, hk, hne => simp [hk, hne 0 (by decide), hne 1 (by decide)]
-          | ⟨3, _⟩, hk, hne => simp [hk, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide)]
-          | ⟨4, _⟩, hk, hne => simp [hk, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide), hne 3 (by decide)]
-          | ⟨5, _⟩, hk, hne => simp [hk, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide), hne 3 (by decide), hne 4 (by decide)]
-          | ⟨6, _⟩, hk, hne => simp [hk, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide), hne 3 (by decide), hne 4 (by decide), hne 5 (by decide)]
-        dsimp [rot90P7, permToP7, RPerm, rot90, finRev]
-        have f0 := hfind 6; have f1 := hfind 5; have f2 := hfind 4; have f3 := hfind 3
-        have f4 := hfind 2; have f5 := hfind 1; have f6 := hfind 0
+          | ⟨0, _⟩, hk, _ =>
+            have h0 : (HPerm.val 0).val = t.val := hk; simp [h0]
+          | ⟨1, _⟩, hk, hne =>
+            have h1 : (HPerm.val 1).val = t.val := hk
+            have n0 : (HPerm.val 0).val ≠ t.val := hne 0 (by omega); simp [h1, n0]
+          | ⟨2, _⟩, hk, hne =>
+            have h2 : (HPerm.val 2).val = t.val := hk
+            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); simp [h2, n0, n1]
+          | ⟨3, _⟩, hk, hne =>
+            have h3 : (HPerm.val 3).val = t.val := hk
+            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega)
+            simp [h3, n0, n1, n2]
+          | ⟨4, _⟩, hk, hne =>
+            have h4 : (HPerm.val 4).val = t.val := hk
+            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega); have n3 := hne 3 (by omega)
+            simp [h4, n0, n1, n2, n3]
+          | ⟨5, _⟩, hk, hne =>
+            have h5 : (HPerm.val 5).val = t.val := hk
+            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega)
+            have n3 := hne 3 (by omega); have n4 := hne 4 (by omega)
+            simp [h5, n0, n1, n2, n3, n4]
+          | ⟨6, _⟩, _, hne =>
+            have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega)
+            have n3 := hne 3 (by omega); have n4 := hne 4 (by omega); have n5 := hne 5 (by omega)
+            simp [n0, n1, n2, n3, n4, n5]
+        have f0 : ((invPerm HPerm).val (finRev (0 : Fin 7))).val = findIdxP7 H 6 := (hfind 6).symm
+        have f1 : ((invPerm HPerm).val (finRev (1 : Fin 7))).val = findIdxP7 H 5 := (hfind 5).symm
+        have f2 : ((invPerm HPerm).val (finRev (2 : Fin 7))).val = findIdxP7 H 4 := (hfind 4).symm
+        have f3 : ((invPerm HPerm).val (finRev (3 : Fin 7))).val = findIdxP7 H 3 := (hfind 3).symm
+        have f4 : ((invPerm HPerm).val (finRev (4 : Fin 7))).val = findIdxP7 H 2 := (hfind 2).symm
+        have f5 : ((invPerm HPerm).val (finRev (5 : Fin 7))).val = findIdxP7 H 1 := (hfind 1).symm
+        have f6 : ((invPerm HPerm).val (finRev (6 : Fin 7))).val = findIdxP7 H 0 := (hfind 0).symm
+        dsimp [rot90P7, permToP7, RPerm, rot90]
         rw [f0, f1, f2, f3, f4, f5, f6]
       rw [← hrot_eq]
       -- And `standardizeP7 (permToP7 RPerm) = permToP7 RPerm` (since `permToP7 RPerm ∈ allPerms7P7`)!

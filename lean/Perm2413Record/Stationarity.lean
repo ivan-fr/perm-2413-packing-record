@@ -124,7 +124,7 @@ private theorem delDupVal_inj {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠
   · simp only [hi, hj, ↓reduceIte, Nat.add_zero] at heq
     have hsrc : srcIdx u v i = srcIdx u v j := σ.inj _ _ (Fin.ext (by omega))
     have hval := congrArg Fin.val hsrc
-    unfold srcIdx dupSlot at hval hi hj
+    unfold srcIdx at hval; unfold dupSlot at hi hj
     by_cases hlt : u.val < v.val
     · simp only [hlt, ↓reduceDIte, ↓reduceIte] at hval hi hj
       by_cases i1 : i.val ≤ u.val <;> by_cases i2 : i.val ≤ v.val <;>
@@ -447,7 +447,7 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
     · simp only [hj, ↓reduceIte]; exact Fin.ext hj.symm
     · have hsrc_ne_v : srcIdx u v j ≠ v := by
         intro heq; have hv := congrArg Fin.val heq
-        unfold srcIdx ds dupSlot at hv hj
+        unfold srcIdx at hv; unfold ds dupSlot at hj
         by_cases hlt : u.val < v.val
         · simp only [hlt, ↓reduceDIte, ↓reduceIte] at hv hj
           split at hv <;> try split at hv <;> try split at hv <;> omega

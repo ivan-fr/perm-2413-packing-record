@@ -108,13 +108,13 @@ theorem hostCertLHS_le_certRHS (H : Perm 7) :
   dsimp only at hchk
   rw [hlp] at hchk
   simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq] at hchk
-  have hlt : BTree.get 13 orbitIdxTree (lehmer7 (permToP7 H)) < 1272 := hchk.1.1.1.1.1
+  have hlt : findHostIdx (permToP7 H) < 1272 := hchk.1.1.1.1.1
   have h4 : rot90P7 (rot90P7 (rot90P7 (rot90P7 (permToP7 H)))) = permToP7 H := hchk.1.1.1.1.2
   have hc1 : count2413P7 (rot90P7 (permToP7 H)) = count2413P7 (permToP7 H) := hchk.1.1.1.2
   have hc2 : count2413P7 (rot90P7 (rot90P7 (permToP7 H))) = count2413P7 (permToP7 H) := hchk.1.1.2
   have hc3 : count2413P7 (rot90P7 (rot90P7 (rot90P7 (permToP7 H)))) = count2413P7 (permToP7 H) := hchk.1.2
   have horb := hchk.2
-  let h := hostAt (BTree.get 13 orbitIdxTree (lehmer7 (permToP7 H)))
+  let h := hostAt (findHostIdx (permToP7 H))
   have hok : hostCertLHS h ≤ certRHS := by
     have := all_1272_hosts_ok _ hlt
     unfold hostCertOK at this

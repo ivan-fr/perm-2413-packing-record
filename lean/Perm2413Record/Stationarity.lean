@@ -450,9 +450,13 @@ theorem count2413_delDup_ge {n : Nat} (σ : Perm n) (u v : Fin n) (huv : u ≠ v
         unfold srcIdx at hv; unfold ds dupSlot at hj
         by_cases hlt : u.val < v.val
         · simp only [hlt, ↓reduceDIte, ↓reduceIte] at hv hj
-          split at hv <;> try split at hv <;> try split at hv <;> omega
+          by_cases j1 : j.val ≤ u.val
+          · simp only [j1, ↓reduceIte] at hv; omega
+          · by_cases j2 : j.val ≤ v.val <;> (simp only [j1, j2, hj, ↓reduceIte] at hv; omega)
         · simp only [hlt, ↓reduceDIte, ↓reduceIte] at hv hj
-          split at hv <;> try split at hv <;> try split at hv <;> omega
+          by_cases j1 : j.val < v.val
+          · simp only [j1, ↓reduceIte] at hv; omega
+          · by_cases j2 : j.val < u.val <;> (simp only [j1, j2, hj, ↓reduceIte, ↓reduceDIte] at hv; omega)
       simp only [hj, hsrc_ne_v, ↓reduceIte]
       apply Fin.ext; unfold ds dupSlot at hj; unfold emb1 srcIdx
       by_cases hlt : u.val < v.val

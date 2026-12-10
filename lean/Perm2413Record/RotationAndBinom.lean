@@ -667,11 +667,8 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
       -- Finally, `subRawP7 (rot90 σ) z0..z6 = ⟨ws (RPerm 0), ..., ws (RPerm 6)⟩` has the EXACT SAME
       -- pairwise `<` order as `permToP7 RPerm = rot90P7 H`!
       have hrot_eq : permToP7 RPerm = rot90P7 H := by
-        have hfind : ∀ t : Fin 7, findIdxP7 H t.val = ((invPerm HPerm).val t).val := by
-          intro t
-          let k := (invPerm HPerm).val t
-          change findIdxP7 H t.val = k.val
-          have hk : (HPerm.val k).val = t.val := congrArg Fin.val (HPerm.val_invPerm t)
+        have hfind_aux : ∀ (t k : Fin 7), (HPerm.val k).val = t.val → findIdxP7 H t.val = k.val := by
+          intro t k hk
           have hne : ∀ j : Fin 7, j.val ≠ k.val → (HPerm.val j).val ≠ t.val := fun j hjk h =>
             hjk (congrArg Fin.val (HPerm.inj j k (Fin.ext (by omega))))
           dsimp [findIdxP7, H, permToP7]
@@ -701,6 +698,8 @@ theorem sumInc7_rot90 {n : Nat} (σ : Perm n) (F : P7 → Int) :
             have n0 := hne 0 (by omega); have n1 := hne 1 (by omega); have n2 := hne 2 (by omega)
             have n3 := hne 3 (by omega); have n4 := hne 4 (by omega); have n5 := hne 5 (by omega)
             simp [n0, n1, n2, n3, n4, n5]
+        have hfind : ∀ t : Fin 7, findIdxP7 H t.val = ((invPerm HPerm).val t).val := fun t =>
+          hfind_aux t ((invPerm HPerm).val t) (congrArg Fin.val (HPerm.val_invPerm t))
         have f0 : ((invPerm HPerm).val (finRev (0 : Fin 7))).val = findIdxP7 H 6 := (hfind 6).symm
         have f1 : ((invPerm HPerm).val (finRev (1 : Fin 7))).val = findIdxP7 H 5 := (hfind 5).symm
         have f2 : ((invPerm HPerm).val (finRev (2 : Fin 7))).val = findIdxP7 H 4 := (hfind 4).symm
